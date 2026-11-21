@@ -39,6 +39,20 @@ try {
     else { Write-Host "Modelo configurado '$model': NO descargado" -ForegroundColor Yellow }
 } catch { Write-Host "No se pudo consultar Ollama" -ForegroundColor Red }
 
+Write-Host "`n== Red interna (lo que usa la integracion) ==" -ForegroundColor Cyan
+$internal = @(
+    @{ Name = 'manager -> ollama';  Url = 'http://ollama:11434/api/tags' }
+    @{ Name = 'manager -> thehive'; Url = 'http://thehive:9000/api/status' }
+)
+foreach ($i in $internal) {
+    $code = docker compose exec -T wazuh.manager curl -s -o /dev/null -w "%{http_code}" -m 5 $i.Url 2>$null
+    if ($code -eq '200') { Write-Host ("{0}: OK" -f $i.Name) -ForegroundColor Green; continue }
+    Write-Host ("{0}: FALLO (HTTP '{1}')" -f $i.Name, $code) -ForegroundColor Red
+    $checks += [pscustomobject]@{ Servicio = $i.Name; URL = $i.Url; HTTP = $code; Estado = 'FALLO' }
+}
+$native = Get-Process ollama -ErrorAction SilentlyContinue
+if ($native) { Write-Host "Aviso: hay un Ollama nativo de Windows ocupando el puerto 11434 (PID $($native[0].Id))." -ForegroundColor Yellow }
+
 Write-Host "`n== Recursos ==" -ForegroundColor Cyan
 docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"
 

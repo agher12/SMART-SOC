@@ -12,10 +12,10 @@ services:
       memlock: { soft: -1, hard: -1 }
       nofile: { soft: 655360, hard: 655360 }
     ports:
+      # 1514/1515 abiertos para los agentes Wazuh (VM víctima); limitar con firewall a 192.168.184.0/24
       - "1514:1514"
       - "1515:1515"
-      - "514:514/udp"
-      - "55000:55000"
+      - "127.0.0.1:55000:55000"
     environment:
       - INDEXER_URL=https://wazuh.indexer:9200
       - INDEXER_USERNAME=${INDEXER_USERNAME}
@@ -27,7 +27,7 @@ services:
       - API_USERNAME=${WAZUH_API_USERNAME}
       - API_PASSWORD=${WAZUH_API_PASSWORD}
       - SMARTSOC_OLLAMA_URL=http://ollama:11434/api/generate
-      - SMARTSOC_MODEL=${SMARTSOC_MODEL:-tinyllama}
+      - SMARTSOC_MODEL=${SMARTSOC_MODEL:-qwen2.5:3b}
       - SMARTSOC_SRC_FILTER=${SMARTSOC_SRC_FILTER:-}
     volumes:
       - wazuh_api_configuration:/var/ossec/api/configuration
@@ -50,7 +50,7 @@ services:
     hostname: wazuh.indexer
     restart: always
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     environment:
       - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
     ulimits:
@@ -71,7 +71,7 @@ services:
     hostname: wazuh.dashboard
     restart: always
     ports:
-      - "443:5601"
+      - "127.0.0.1:443:5601"
     environment:
       - INDEXER_USERNAME=${INDEXER_USERNAME}
       - INDEXER_PASSWORD=${INDEXER_PASSWORD}
@@ -106,17 +106,17 @@ services:
     depends_on:
       - cassandra
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
     volumes:
       - ./config/thehive/application.conf:/etc/thehive/application.conf
     command: "--config-file /etc/thehive/application.conf"
     restart: on-failure
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.16
     hostname: ollama
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama-models:/root/.ollama
     restart: unless-stopped

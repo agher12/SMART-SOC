@@ -39,7 +39,7 @@ Escenarios probados desde Parrot OS: reconocimiento con nmap y fuerza bruta. Los
 
 ## Stack
 
-Wazuh 4.7.4 (SIEM/XDR) · Sysmon · TheHive 5.2 + Cassandra · Ollama (TinyLlama 1.1B por defecto) · Python · Docker Compose sobre WSL 2.
+Wazuh 4.7.4 (SIEM/XDR) · Sysmon · TheHive 5.2 + Cassandra · Ollama (Qwen2.5 3B por defecto; TinyLlama 1.1B como alternativa ligera) · Python · Docker Compose sobre WSL 2.
 
 ## Puesta en marcha
 
@@ -48,7 +48,7 @@ cp .env.example .env            # cambia las contraseñas
 # Certificados del indexer (wazuh-docker single-node):
 #   https://github.com/wazuh/wazuh-docker/tree/v4.7.4/single-node
 docker compose up -d
-docker compose exec ollama ollama pull tinyllama
+docker compose exec ollama ollama pull qwen2.5:3b   # alternativa ligera: tinyllama (ajusta SMARTSOC_MODEL en .env)
 ```
 
 Integración en el Manager:

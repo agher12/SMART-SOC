@@ -7,6 +7,8 @@ Wazuh ejecuta este script como integración personalizada:
 Lee la alerta, pide a un LLM local un triaje estructurado y crea una
 alerta enriquecida (con observables) en TheHive.
 """
+from __future__ import annotations  # el Python de Wazuh 4.7 es < 3.10 (sintaxis str | None)
+
 import json
 import os
 import sys

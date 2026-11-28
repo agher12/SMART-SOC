@@ -17,3 +17,15 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 ### 2026-11-22 · manager
 - Estado: ok
 - Resumen: Paso 4 hecho. VM víctima Ubuntu Server 22.04 en VMware (NAT VMnet8), IP 192.168.184.142, usuario soc. Regla firewall Windows "Wazuh lab 1514-1515 (NAT VMnet8)" creada (Inbound Allow TCP 1514,1515 desde 192.168.184.0/24). Agente Wazuh 4.7.4 instalado apuntando a 192.168.184.1; registrado como ID 002 "victim" Active. También existe ID 001 "PCBeto" active (agente previo). Nuevo agente redteam-agent (purple team, para Parrot). Siguiente: paso 5 (integración TheHive, requiere API key).
+
+### 2026-11-25 07:09 · docker-expert
+- Estado: error
+- Resumen: Arranque del stack no realizado: Docker Desktop parado (pipe dockerDesktopLinuxEngine inexistente, distro WSL docker-desktop en Stopped). .env y certificados del indexer presentes. Pendiente de que el usuario abra Docker Desktop.
+
+### 2026-11-25 07:11 · docker-expert
+- Estado: ok
+- Resumen: Docker Desktop arrancado (Start-Process) y stack levantado con `docker compose up -d` (config -q OK). 6 contenedores running, endpoints OK, qwen2.5:3b presente (también tinyllama). status.ps1: "todo OK". RAM ~4,6 GB. Errores de log solo transitorios de arranque. Nota: los servicios no tienen healthcheck ni límite de memoria en el compose.
+
+### 2026-11-28 · manager
+- Estado: ok
+- Resumen: Paso 5 hecho. TheHive: org SmartSOC, usuario de servicio wazuh@smartsoc.local (analyst) con API key y usuario analista org-admin. Integración custom-thehive instalada en el manager (ossec.conf dentro del volumen, nivel >= 10; backup ossec.conf.bak-smartsoc). Bug corregido: el Python de Wazuh 4.7 es 3.9 y no admite `str | None` → `from __future__ import annotations`. Prueba de humo con alerta 5712 sintética: TheHive 201 (34 s en frío). El triaje del prompt antiguo es flojo (severidad 1, MITRE desconocida). tests/alerta_triaje.py: json_schema, criterios por nivel Wazuh, criterio de FP y few-shot (la 5712 sale media por copiar el ejemplo 1; pendiente). Siguiente: paso 6, hydra desde Parrot contra 192.168.184.142.

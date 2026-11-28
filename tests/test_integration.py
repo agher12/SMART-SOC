@@ -23,6 +23,17 @@ def test_level_mapping():
     assert smartsoc.wazuh_level_to_thehive(15) == 4
 
 
+def test_agent_filter():
+    def alert(agent, level):
+        return {"agent": {"name": agent}, "rule": {"level": level}}
+
+    agents = {"victim"}
+    assert smartsoc.should_forward(alert("victim", 10), agents, 12)
+    assert not smartsoc.should_forward(alert("PCBeto", 10), agents, 12)
+    assert smartsoc.should_forward(alert("PCBeto", 12), agents, 12)
+    assert smartsoc.should_forward(alert("PCBeto", 3), set(), 12)  # lista vacía = todos
+
+
 def test_llm_down_does_not_lose_alert():
     with patch.object(smartsoc.requests, "post", side_effect=ConnectionError("down")):
         triage = smartsoc.ask_llm("rule", "log")

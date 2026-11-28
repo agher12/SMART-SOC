@@ -21,7 +21,11 @@ OLLAMA_MODEL = os.getenv("SMARTSOC_MODEL", "tinyllama")
 OLLAMA_TIMEOUT = int(os.getenv("SMARTSOC_OLLAMA_TIMEOUT", "60"))
 # IPs separadas por comas. Vacío = procesar todas (en el TFM se filtraba la IP del atacante de laboratorio).
 SRC_ALLOWLIST = {ip.strip() for ip in os.getenv("SMARTSOC_SRC_FILTER", "").split(",") if ip.strip()}
-VERIFY_TLS = os.getenv("SMARTSOC_VERIFY_TLS", "false").lower() == "true"
+# Agentes que siempre pasan a TheHive, separados por comas. Vacío = todos los agentes.
+AGENT_ALLOWLIST = {a.strip() for a in os.getenv("SMARTSOC_AGENTS", "").split(",") if a.strip()}
+# Los agentes fuera de la lista solo pasan si la alerta llega a este nivel (12 = "critica").
+OTHER_AGENTS_MIN_LEVEL = int(os.getenv("SMARTSOC_OTHER_MIN_LEVEL", "12"))
+VERIFY_TLS =os.getenv("SMARTSOC_VERIFY_TLS", "false").lower() == "true"
 LOG_FILE = os.getenv("SMARTSOC_LOG", "/var/ossec/logs/integrations.log")
 
 PROMPT = """Eres un analista SOC N2. Analiza esta alerta de Wazuh y responde SOLO con JSON válido
@@ -49,6 +53,14 @@ def extract_src_ip(alert: dict) -> str | None:
         or data.get("win", {}).get("eventdata", {}).get("sourceAddress")
         or data.get("win", {}).get("eventdata", {}).get("sourceIp")
     )
+
+
+def should_forward(alert: dict, agents: set[str] = AGENT_ALLOWLIST,
+                   min_level: int = OTHER_AGENTS_MIN_LEVEL) -> bool:
+    """Agentes de la lista: siempre. Resto: solo alertas de nivel >= min_level."""
+    if not agents or alert.get("agent", {}).get("name") in agents:
+        return True
+    return int(alert.get("rule", {}).get("level", 0)) >= min_level
 
 
 def wazuh_level_to_thehive(level: int) -> int:
@@ -138,6 +150,8 @@ def main(argv: list[str]) -> int:
 
     src_ip = extract_src_ip(alert)
     if SRC_ALLOWLIST and src_ip not in SRC_ALLOWLIST:
+        return 0
+    if not should_forward(alert):
         return 0
 
     rule = alert.get("rule", {})

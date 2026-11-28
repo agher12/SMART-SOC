@@ -29,3 +29,11 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 ### 2026-11-28 · manager
 - Estado: ok
 - Resumen: Paso 5 hecho. TheHive: org SmartSOC, usuario de servicio wazuh@smartsoc.local (analyst) con API key y usuario analista org-admin. Integración custom-thehive instalada en el manager (ossec.conf dentro del volumen, nivel >= 10; backup ossec.conf.bak-smartsoc). Bug corregido: el Python de Wazuh 4.7 es 3.9 y no admite `str | None` → `from __future__ import annotations`. Prueba de humo con alerta 5712 sintética: TheHive 201 (34 s en frío). El triaje del prompt antiguo es flojo (severidad 1, MITRE desconocida). tests/alerta_triaje.py: json_schema, criterios por nivel Wazuh, criterio de FP y few-shot (la 5712 sale media por copiar el ejemplo 1; pendiente). Siguiente: paso 6, hydra desde Parrot contra 192.168.184.142.
+
+### 2026-11-28 · manager
+- Estado: ok
+- Resumen: Paso 6 hecho (E2E). Hydra SSH desde Parrot (192.168.184.143) contra victim → Wazuh reglas 5763 (x1) y 2502 (x4), nivel 10 → custom-thehive + qwen2.5:3b → 5 alertas en TheHive (201), tags mitre:T1110 y observables. Triaje del prompt antiguo flojo (severidad 1, MITRE desconocida, acciones genéricas). Ruido: PCBeto envía alertas Windows nivel ≥10 (92153 VaultCli.dll, 92058). Siguiente: filtrar PCBeto y sustituir ask_llm() por el evaluador de tests/alerta_triaje.py.
+
+### 2026-11-28 · manager
+- Estado: ok
+- Resumen: Filtro por agente en custom-thehive (`should_forward`): SMARTSOC_AGENTS=victim pasa siempre; resto (PCBeto) solo nivel >= SMARTSOC_OTHER_MIN_LEVEL=12. Manager recreado con las variables; verificado en vivo (alerta PCBeto nivel 10 descartada). La 92058 de PCBeto (nivel 12) sigue pasando; subir a 13 si molesta. pytest no instalado en ningún Python del host (tests ejecutados a mano: 6 OK). Siguiente sesión: sustituir ask_llm() por el evaluador LangChain (instalar langchain-ollama en el Python del manager) y arreglar el few-shot. Lab parado con `docker compose stop`.

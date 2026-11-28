@@ -29,6 +29,8 @@ services:
       - SMARTSOC_OLLAMA_URL=http://ollama:11434/api/generate
       - SMARTSOC_MODEL=${SMARTSOC_MODEL:-qwen2.5:3b}
       - SMARTSOC_SRC_FILTER=${SMARTSOC_SRC_FILTER:-}
+      - SMARTSOC_AGENTS=${SMARTSOC_AGENTS:-}
+      - SMARTSOC_OTHER_MIN_LEVEL=${SMARTSOC_OTHER_MIN_LEVEL:-12}
     volumes:
       - wazuh_api_configuration:/var/ossec/api/configuration
       - wazuh_etc:/var/ossec/etc

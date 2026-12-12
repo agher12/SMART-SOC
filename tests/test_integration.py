@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -17,10 +18,31 @@ def test_extract_src_ip():
     assert smartsoc.extract_src_ip(win) == "10.0.0.5"
 
 
-def test_level_mapping():
-    assert smartsoc.wazuh_level_to_thehive(3) == 1
-    assert smartsoc.wazuh_level_to_thehive(10) == 3
-    assert smartsoc.wazuh_level_to_thehive(15) == 4
+def _alert(level, tactic=None):
+    return {"rule": {"level": level, "mitre": {"tactic": [tactic]} if tactic else {}}}
+
+
+def test_severidad_por_nivel():
+    esperado = {3: "baja", 4: "media", 7: "media", 8: "alta", 11: "alta", 12: "critica", 15: "critica"}
+    for nivel, sev in esperado.items():
+        assert smartsoc.calcular_severidad(_alert(nivel), False) == sev
+    assert smartsoc.calcular_severidad(_alert(3, "Defense Evasion"), False) == "media"
+    assert smartsoc.calcular_severidad(_alert(15, "Defense Evasion"), False) == "critica"
+
+
+def test_falso_positivo_no_rebaja_alertas_graves():
+    assert smartsoc.calcular_severidad(_alert(7), True) == "baja"
+    assert smartsoc.calcular_severidad(_alert(10), True) == "alta"
+    assert smartsoc.calcular_severidad(_alert(7, "Defense Evasion"), True) == "alta"
+
+
+def test_copia_sincronizada_con_banco_de_pruebas():
+    """Prompt y funciones deben ser iguales que en tests/alerta_triaje.py."""
+    a = (ROOT / "integration" / "custom-thehive.py").read_text(encoding="utf-8")
+    b = (ROOT / "tests" / "alerta_triaje.py").read_text(encoding="utf-8")
+    for patron in (r'SISTEMA_PROMPT = """.*?"""', r'ALERTA_PROMPT = """.*?"""',
+                   r"def preparar_variables.*?\n    \}\n", r"def calcular_severidad.*?return escala\[pos\]"):
+        assert re.search(patron, a, re.S).group(0) == re.search(patron, b, re.S).group(0)
 
 
 def test_agent_filter():
@@ -36,18 +58,19 @@ def test_agent_filter():
 
 def test_llm_down_does_not_lose_alert():
     with patch.object(smartsoc.requests, "post", side_effect=ConnectionError("down")):
-        triage = smartsoc.ask_llm("rule", "log")
+        triage = smartsoc.ask_llm(ALERT)
     assert "no disponible" in triage["resumen"]
+    assert smartsoc.build_alert(ALERT, triage, None)["severity"] == 3
 
 
 def test_llm_non_json_degrades_to_text():
     resp = MagicMock(**{"json.return_value": {"response": "texto libre"}})
     with patch.object(smartsoc.requests, "post", return_value=resp):
-        assert smartsoc.ask_llm("r", "l")["resumen"] == "texto libre"
+        assert smartsoc.ask_llm(ALERT)["resumen"] == "texto libre"
 
 
 def test_build_alert_has_observables_and_mitre():
-    triage = {"resumen": "Fuerza bruta SSH", "severidad": "alta", "acciones": ["Bloquear IP"]}
+    triage = {"resumen": "Fuerza bruta SSH", "severidad": "baja", "acciones": ["Bloquear IP"]}
     a = smartsoc.build_alert(ALERT, triage, "192.168.0.170")
     assert a["severity"] == 3
     assert {"dataType": "ip", "data": "192.168.0.170", "message": "IP origen"} in a["observables"]

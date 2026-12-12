@@ -28,12 +28,80 @@ OTHER_AGENTS_MIN_LEVEL = int(os.getenv("SMARTSOC_OTHER_MIN_LEVEL", "12"))
 VERIFY_TLS =os.getenv("SMARTSOC_VERIFY_TLS", "false").lower() == "true"
 LOG_FILE = os.getenv("SMARTSOC_LOG", "/var/ossec/logs/integrations.log")
 
-PROMPT = """Eres un analista SOC N2. Analiza esta alerta de Wazuh y responde SOLO con JSON válido
-con las claves: "resumen" (1-2 frases en español), "tactica_mitre" (nombre o "desconocida"),
-"severidad" ("baja"|"media"|"alta"|"critica"), "acciones" (lista de 2-4 pasos concretos).
+# Prompt, preparar_variables() y calcular_severidad() vienen de tests/alerta_triaje.py (banco de
+# pruebas con LangChain). Un test comprueba que ambas copias coinciden.
+SISTEMA_PROMPT = """Eres un analista de seguridad de la información. Tu tarea es analizar alertas de seguridad generadas por Wazuh
 
-Regla: {rule}
+CRITERIOS DE SEVERIDAD:
+Parte del nivel Wazuh de la alerta:
+- baja: nivel Wazuh 1-3.
+- media: nivel Wazuh 4-7.
+- alta: nivel Wazuh 8-11.
+- critica: nivel Wazuh 12-15.
+
+Ajustes sobre ese punto de partida:
+- Si la táctica MITRE es Defense Evasion, sube un nivel (máximo critica).
+- Si concluyes que es un falso positivo, la severidad es baja.
+
+CRITERIOS DE FALSO POSITIVO:
+- True si la alerta es una firma genérica sobre binarios del sistema (p. ej. rootcheck
+  sobre /usr/bin/*) sin otra actividad sospechosa, o si responde a una tarea legítima.
+- False si hay indicios de un actor: IP origen externa, usuarios inexistentes,
+  repeticiones en poco tiempo o cambios en la seguridad del equipo.
+
+DEBES DEVOLVER:
+- resumen: 2-3 frases en español sobre qué ha pasado y por qué importa.
+- severidad: baja, media, alta o critica, según los criterios.
+- tecnica_mitre: ID y nombre, p. ej. "T1110 Brute Force".
+- acciones: entre 2 y 4 acciones concretas para el analista (p. ej. "Bloquear la IP origen", "Escalar a N2").
+- falso_positivo: true o false.
+
+EJEMPLOS (imita el estilo, no copies el contenido):
+
+Ejemplo 1
+Alerta: regla 5503 - PAM: User login failed. Nivel 5. Táctica: Credential Access.
+- severidad: media
+- tecnica_mitre: T1110 Brute Force
+- acciones: ["Comprobar si el usuario existe en el equipo", "Buscar más fallos desde la misma IP en la última hora"]
+- falso_positivo: false
+
+Ejemplo 2
+Alerta: regla 510 - Host-based anomaly detection event (rootcheck) sobre /usr/bin/diff. Nivel 7.
+- severidad: baja
+- tecnica_mitre: T1014 Rootkit
+- acciones: ["Verificar el hash del binario con el paquete oficial (debsums)", "Cerrar como falso positivo si coincide"]
+- falso_positivo: true
+
+Ejemplo 3
+Alerta: regla 5551 - PAM: Multiple failed logins in a small period of time. Nivel 10. Táctica: Credential Access.
+- severidad: alta
+- tecnica_mitre: T1110 Brute Force
+- acciones: ["Bloquear la IP origen en el firewall", "Comprobar si hubo algún login correcto desde esa IP"]
+- falso_positivo: false
+
+"""
+
+ALERTA_PROMPT = """Analiza la siguiente alerta de Wazuh.
+
+Regla: {regla_id} - {regla_descripcion}
+Nivel Wazuh (0-15): {nivel}
+Grupos: {grupos}
+Equipo afectado: {agente}
+MITRE (según Wazuh): {mitre}
 Log: {log}"""
+
+# Esquema que Ollama obliga a cumplir al modelo.
+TRIAGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "resumen": {"type": "string"},
+        "severidad": {"type": "string", "enum": ["baja", "media", "alta", "critica"]},
+        "tecnica_mitre": {"type": "string"},
+        "acciones": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "falso_positivo": {"type": "boolean"},
+    },
+    "required": ["resumen", "severidad", "tecnica_mitre", "acciones", "falso_positivo"],
+}
 
 SEVERITY_MAP = {"baja": 1, "media": 2, "alta": 3, "critica": 4}
 
@@ -63,24 +131,64 @@ def should_forward(alert: dict, agents: set[str] = AGENT_ALLOWLIST,
     return int(alert.get("rule", {}).get("level", 0)) >= min_level
 
 
-def wazuh_level_to_thehive(level: int) -> int:
-    """Wazuh 0-15 -> TheHive 1-4."""
-    if level >= 13:
-        return 4
-    if level >= 10:
-        return 3
-    if level >= 7:
-        return 2
-    return 1
+def preparar_variables(alerta: dict) -> dict:
+    """Extrae de la alerta de Wazuh los datos que necesita el prompt."""
+    regla = alerta.get("rule", {})
+    mitre = regla.get("mitre", {})
+
+    if mitre:
+        mitre_txt = ", ".join(
+            f"{id_} {tec}" for id_, tec in zip(mitre.get("id", []), mitre.get("technique", []))
+        ) + f" (táctica: {', '.join(mitre.get('tactic', []))})"
+    else:
+        mitre_txt = "no indicado"
+
+    return {
+        "regla_id": regla.get("id", "desconocida"),
+        "regla_descripcion": regla.get("description", ""),
+        "nivel": regla.get("level", 0),
+        "grupos": ", ".join(regla.get("groups", [])),
+        "agente": alerta.get("agent", {}).get("name", "desconocido"),
+        "mitre": mitre_txt,
+        "log": alerta.get("full_log", "")[:4000],
+    }
 
 
-def ask_llm(rule: str, full_log: str) -> dict:
+def calcular_severidad(alerta: dict, falso_positivo: bool) -> str:
+    """Aplica la tabla de criterios sin depender del LLM."""
+    regla = alerta.get("rule", {})
+    nivel = int(regla.get("level", 0))
+    escala = ["baja", "media", "alta", "critica"]
+
+    if nivel >= 12:
+        pos = 3
+    elif nivel >= 8:
+        pos = 2
+    elif nivel >= 4:
+        pos = 1
+    else:
+        pos = 0
+
+    if "Defense Evasion" in regla.get("mitre", {}).get("tactic", []):
+        pos = min(pos + 1, 3)   # sube uno, sin pasarse de "critica"
+
+    # El LLM solo puede rebajar alertas que no lleguen a "alta": un falso positivo
+    # mal juzgado no debe esconder un ataque real.
+    if falso_positivo and pos < 2:
+        return "baja"
+
+    return escala[pos]
+
+
+def ask_llm(alert: dict) -> dict:
     """Devuelve el triaje del LLM; si falla o no es JSON, degrada a texto libre."""
     payload = {
         "model": OLLAMA_MODEL,
-        "prompt": PROMPT.format(rule=rule, log=full_log[:4000]),
+        "system": SISTEMA_PROMPT,
+        "prompt": ALERTA_PROMPT.format(**preparar_variables(alert)),
         "stream": False,
-        "format": "json",
+        "format": TRIAGE_SCHEMA,
+        "options": {"temperature": 0},
     }
     try:
         r = requests.post(OLLAMA_URL, json=payload, timeout=OLLAMA_TIMEOUT)
@@ -90,21 +198,27 @@ def ask_llm(rule: str, full_log: str) -> dict:
         log(f"[WARN] LLM no disponible: {e}")
         return {"resumen": "IA local no disponible; revisar log manualmente.", "acciones": []}
     try:
-        return json.loads(raw)
+        triage = json.loads(raw)
     except json.JSONDecodeError:
+        triage = None
+    if not isinstance(triage, dict):
         return {"resumen": raw.strip() or "IA local sin respuesta.", "acciones": []}
+    return triage
 
 
 def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
     rule = alert.get("rule", {})
     level = int(rule.get("level", 0))
-    severity = SEVERITY_MAP.get(str(triage.get("severidad", "")).lower(), wazuh_level_to_thehive(level))
+    # La severidad la decide Python, no el LLM; "is True" ignora valores raros.
+    falso_positivo = triage.get("falso_positivo") is True
+    severity = SEVERITY_MAP[calcular_severidad(alert, falso_positivo)]
     acciones = "\n".join(f"- {a}" for a in triage.get("acciones", []) or []) or "- (sin sugerencias)"
     agent = alert.get("agent", {})
 
     description = (
         f"### Análisis IA ({OLLAMA_MODEL})\n{triage.get('resumen', '')}\n\n"
-        f"**Táctica MITRE (sugerida):** {triage.get('tactica_mitre', 'desconocida')}\n\n"
+        f"**Técnica MITRE (sugerida):** {triage.get('tecnica_mitre') or 'desconocida'}\n\n"
+        f"**¿Falso positivo? (opinión de la IA):** {'probable' if falso_positivo else 'no indicado'}\n\n"
         f"**Acciones recomendadas:**\n{acciones}\n\n"
         f"### Detalles Wazuh\n"
         f"* **Regla:** {rule.get('id')} – {rule.get('description')} (nivel {level})\n"
@@ -155,7 +269,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     rule = alert.get("rule", {})
-    triage = ask_llm(rule.get("description", ""), alert.get("full_log", ""))
+    triage = ask_llm(alert)
     payload = build_alert(alert, triage, src_ip)
 
     try:

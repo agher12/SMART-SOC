@@ -70,7 +70,16 @@ Alerta: regla 510 - Host-based anomaly detection event (rootcheck) sobre /usr/bi
 - tecnica_mitre: T1014 Rootkit
 - acciones: ["Verificar el hash del binario con el paquete oficial (debsums)", "Cerrar como falso positivo si coincide"]
 - falso_positivo: true
+
+Ejemplo 3
+Alerta: regla 5551 - PAM: Multiple failed logins in a small period of time. Nivel 10. Táctica: Credential Access.
+- severidad: alta
+- tecnica_mitre: T1110 Brute Force
+- acciones: ["Bloquear la IP origen en el firewall", "Comprobar si hubo algún login correcto desde esa IP"]
+- falso_positivo: false
+
 """
+
 
 ALERTA_PROMPT = """Analiza la siguiente alerta de Wazuh.
 
@@ -104,6 +113,32 @@ def preparar_variables(alerta: dict) -> dict:
         "log": alerta.get("full_log", "")[:4000],
     }
 
+def calcular_severidad(alerta: dict, falso_positivo: bool) -> str:
+    """Aplica la tabla de criterios sin depender del LLM."""
+    regla = alerta.get("rule", {})
+    nivel = int(regla.get("level", 0))
+    escala = ["baja", "media", "alta", "critica"]
+
+    if nivel >= 12:
+        pos = 3
+    elif nivel >= 8:
+        pos = 2
+    elif nivel >= 4:
+        pos = 1
+    else:
+        pos = 0
+
+    if "Defense Evasion" in regla.get("mitre", {}).get("tactic", []):
+        pos = min(pos + 1, 3)   # sube uno, sin pasarse de "critica"
+
+    # El LLM solo puede rebajar alertas que no lleguen a "alta": un falso positivo
+    # mal juzgado no debe esconder un ataque real.
+    if falso_positivo and pos < 2:
+        return "baja"
+
+    return escala[pos]
+
+
 CHAT_PROMPT = ChatPromptTemplate.from_messages([
     ("system", SISTEMA_PROMPT),
     ("human", ALERTA_PROMPT),   
@@ -114,7 +149,9 @@ def evaluador(alerta: dict) -> AnalisisAlerta:
     modelo_base = ChatOllama(model="qwen2.5:3b", base_url="http://localhost:11434", temperature=0)
     modelo_estructurado = modelo_base.with_structured_output(AnalisisAlerta, method="json_schema")
     cadena_evaluacion = CHAT_PROMPT | modelo_estructurado
-    return cadena_evaluacion.invoke(preparar_variables(alerta))
+    analisis = cadena_evaluacion.invoke(preparar_variables(alerta))
+    analisis.severidad = calcular_severidad(alerta, analisis.falso_positivo)
+    return analisis
     
 
 if __name__ == "__main__":

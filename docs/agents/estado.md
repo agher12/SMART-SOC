@@ -37,3 +37,10 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 ### 2026-11-28 · manager
 - Estado: ok
 - Resumen: Filtro por agente en custom-thehive (`should_forward`): SMARTSOC_AGENTS=victim pasa siempre; resto (PCBeto) solo nivel >= SMARTSOC_OTHER_MIN_LEVEL=12. Manager recreado con las variables; verificado en vivo (alerta PCBeto nivel 10 descartada). La 92058 de PCBeto (nivel 12) sigue pasando; subir a 13 si molesta. pytest no instalado en ningún Python del host (tests ejecutados a mano: 6 OK). Siguiente sesión: sustituir ask_llm() por el evaluador LangChain (instalar langchain-ollama en el Python del manager) y arreglar el few-shot. Lab parado con `docker compose stop`.
+
+### 2026-12-12 · manager
+- Estado: ok
+- Resumen: Triaje nuevo integrado en custom-thehive (commit eb780ba, subido). Usa el prompt y el esquema JSON de tests/alerta_triaje.py llamando a Ollama con `requests` (sin LangChain en el contenedor). La severidad la decide Python (`calcular_severidad()`) y un falso positivo del LLM no rebaja alertas altas o críticas. Banco de 6 alertas: de 1/6 a 5/6 (falla la 510, nivel 7, que no llega a TheHive). Tests: 8 OK.
+- Prueba real (hydra desde Parrot): Wazuh generó 383 alertas de nivel 10 en victim (2502 x258, 40111 x75, 5551 x33, 5763 x17). Revisadas 220 en TheHive: todas con severidad alta y T1110, sin avisos de IA caída. Al cerrar había unas 223 enviadas; las ~160 restantes seguían en cola y probablemente no lleguen a TheHive (siguen en Wazuh).
+- Problemas: cada alerta tarda ~12 s y se procesan en serie, así que un ataque satura la cola. PCBeto mete ruido con la 92213 (nivel 15, ejecutables en Temp). Parrot (4 GB) se congeló con todo levantado: quedaban 0,9 GB de RAM libres.
+- Siguiente: agrupar alertas repetidas (misma IP y regla) antes de llamar al LLM; excluir la 92213 de PCBeto; bajar Parrot a 2 GB en VMware. Lab parado (`docker compose stop`, VMs apagadas, Docker Desktop cerrado).

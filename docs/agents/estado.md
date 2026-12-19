@@ -54,3 +54,10 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 ### 2026-12-19 · manager (limpieza)
 - Estado: ok
 - Resumen: 92213 silenciada en PCBeto con la regla 100900 (`wazuh/rules/smartsoc_tuning.xml`, montada por el compose). Causa: PowerShell crea `%TEMP%\__PSScriptPolicyTest_*.ps1` en cada arranque. Verificado: ninguna 92213 tras el reinicio del manager. TheHive: 401 alertas antiguas (hydra 2502/40111/5551/5763 y 92213) marcadas como Ignored (cerradas, no borradas); quedan 14 en New (6 ITDR + 8 sueltas).
+
+### 2026-12-19 · manager (Dataset parte 1)
+- Estado: ok
+- Resumen: `extract_src_ip` lee también `win.eventdata.ipAddress` (quita `::ffff:` e ignora `-`); verificado en vivo, la 100202 llega a TheHive con src=IP. Nuevo `scripts/exportar_dataset.py`: exporta alertas reales de Wazuh (logs del manager) anonimizadas (IPs → 203.0.113.x, usuarios, hosts y SID) y falla si queda algo sensible. `tests/dataset/alertas_reales.json`: 22 casos de 22 reglas (ataques SSH, falsos positivos típicos como 92213 y 510, ruido del agente), con `esperado` vacío para etiquetar antes de pasar el modelo. Tests: 12 OK (a mano).
+- Nota: el login de svc_print salió crítico porque T1078 incluye la táctica Defense Evasion y `calcular_severidad` sube un nivel; comportamiento previsto.
+- Siguiente: el usuario etiqueta los 22 casos; añadir 3-5 de prompt injection y el script de evaluación (D 20).
+- Etiquetas (2026-12-19, hechas por Claude a petición del usuario, según lo que pasó en el lab y no según la tabla de niveles): 5 alta, 3 media, 14 baja; 13 FP / 9 no FP. 13 de 22 difieren de la tabla de niveles de Wazuh. Varios FP los generan las herramientas del propio usuario (Claude Code, VS Code, OneDrive, SCA de Wazuh). Ojo para la evaluación: `calcular_severidad` no deja que un FP baje alertas de nivel >= 8, así que en esos casos la severidad final fallará por diseño.

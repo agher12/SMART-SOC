@@ -16,6 +16,10 @@ def test_extract_src_ip():
     assert smartsoc.extract_src_ip(ALERT) == "192.168.0.170"
     win = {"data": {"win": {"eventdata": {"sourceAddress": "10.0.0.5"}}}}
     assert smartsoc.extract_src_ip(win) == "10.0.0.5"
+    itdr = lambda ip: {"data": {"win": {"eventdata": {"ipAddress": ip}}}}
+    assert smartsoc.extract_src_ip(itdr("192.168.184.143")) == "192.168.184.143"
+    assert smartsoc.extract_src_ip(itdr("::ffff:192.168.184.143")) == "192.168.184.143"
+    assert smartsoc.extract_src_ip(itdr("-")) is None
 
 
 def _alert(level, tactic=None):

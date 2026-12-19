@@ -116,11 +116,16 @@ def log(msg: str) -> None:
 
 def extract_src_ip(alert: dict) -> str | None:
     data = alert.get("data", {})
-    return (
+    eventdata = data.get("win", {}).get("eventdata", {})
+    ip = (
         data.get("srcip")
-        or data.get("win", {}).get("eventdata", {}).get("sourceAddress")
-        or data.get("win", {}).get("eventdata", {}).get("sourceIp")
+        or eventdata.get("sourceAddress")
+        or eventdata.get("sourceIp")
+        or eventdata.get("ipAddress")      # 4624/4625/4769 (también en el replay ITDR)
     )
+    if not ip or ip in ("-", "::1", "127.0.0.1"):
+        return None
+    return ip.removeprefix("::ffff:")    # IPv4 mapeada en IPv6 (4769)
 
 
 def should_forward(alert: dict, agents: set[str] = AGENT_ALLOWLIST,

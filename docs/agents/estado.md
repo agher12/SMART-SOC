@@ -80,3 +80,8 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 - Limpieza TheHive: 12 alertas New duplicadas de casos abiertos → Duplicate; 5 antiguas de prueba (28/11 y 12/12) → Ignored. Las 18 tareas «sueltas»: 6 son de la plantilla SOC-Incidente (se dejan); 12 son restos de versiones anteriores de la plantilla y la API no deja borrarlas ni cancelarlas (404); se quedan.
 - Casos cerrados: 7 FalsePositive (PcaSvc), 8 Other (salud del agente), 9 Duplicated del 8.
 - Pendiente: verificar 100901 con la próxima 92058; saturación de la cola en PCBeto (5 veces el 19/12, descarta eventos: revisar client_buffer o el volumen de Sysmon); mejora 2 (plantilla por tipo y responsable analista).
+
+### 2026-12-19 · manager (cierre, sesión 2)
+- Estado: ok
+- Resumen: Mejora 1 en git (9ee91bf, sin push). La regla 100901 verificada en vivo: las 92058 de las 15:26 y 16:26 quedaron a nivel 3 y no llegaron a TheHive; desde el despliegue, 0 alertas y 0 casos nuevos. Casos 7, 8 y 9 cerrados. Lab parado (`docker compose stop`, VM victim apagada, Docker Desktop cerrado, `wsl --shutdown`).
+- Siguiente: (1) 3-5 casos de prompt injection en `tests/dataset/` y script de evaluación del triaje (severidad, FP y efecto de la inyección frente a las etiquetas); (2) saturación de la cola en PCBeto (regla 204, revisar client_buffer o el volumen de Sysmon); (3) mejora 2 (plantilla de caso por tipo y responsable analista).

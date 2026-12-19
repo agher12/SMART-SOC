@@ -76,3 +76,10 @@ def test_build_alert_has_observables_and_mitre():
     assert {"dataType": "ip", "data": "192.168.0.170", "message": "IP origen"} in a["observables"]
     assert "mitre:T1110" in a["tags"]
     assert "Bloquear IP" in a["description"]
+
+
+def test_itdr_tag_solo_en_reglas_de_identidad():
+    triage = {"resumen": "x", "acciones": []}
+    itdr = {**ALERT, "rule": {**ALERT["rule"], "groups": ["itdr", "identity"]}}
+    assert "itdr" in smartsoc.build_alert(itdr, triage, None)["tags"]
+    assert "itdr" not in smartsoc.build_alert(ALERT, triage, None)["tags"]

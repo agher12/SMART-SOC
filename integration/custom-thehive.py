@@ -236,6 +236,8 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
 
     tags = ["wazuh", "smartsoc", f"rule:{rule.get('id')}"]
     tags += [f"mitre:{t}" for t in rule.get("mitre", {}).get("id", [])]
+    if "itdr" in rule.get("groups", []):
+        tags.append("itdr")
 
     return {
         "type": "SIEM-Alert",

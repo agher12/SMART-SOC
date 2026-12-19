@@ -44,3 +44,13 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 - Prueba real (hydra desde Parrot): Wazuh generó 383 alertas de nivel 10 en victim (2502 x258, 40111 x75, 5551 x33, 5763 x17). Revisadas 220 en TheHive: todas con severidad alta y T1110, sin avisos de IA caída. Al cerrar había unas 223 enviadas; las ~160 restantes seguían en cola y probablemente no lleguen a TheHive (siguen en Wazuh).
 - Problemas: cada alerta tarda ~12 s y se procesan en serie, así que un ataque satura la cola. PCBeto mete ruido con la 92213 (nivel 15, ejecutables en Temp). Parrot (4 GB) se congeló con todo levantado: quedaban 0,9 GB de RAM libres.
 - Siguiente: agrupar alertas repetidas (misma IP y regla) antes de llamar al LLM; excluir la 92213 de PCBeto; bajar Parrot a 2 GB en VMware. Lab parado (`docker compose stop`, VMs apagadas, Docker Desktop cerrado).
+
+### 2026-12-19 · manager
+- Estado: ok
+- Resumen: Módulo ITDR montado (propuesta en docs/agents/propuesta-itdr.md, aprobada). Reglas `wazuh/rules/itdr_rules.xml` (100200-100211, grupo itdr, MITRE) montadas en el manager por el compose. Agente victim lee `/var/log/itdr/replay.json` (log_format json; backup ossec.conf.bak-itdr). `scripts/itdr_replay.py` genera eventos sintéticos de 4625/4624/4769/4728. `custom-thehive` añade el tag `itdr` (test nuevo; 9 tests OK a mano).
+- Prueba E2E: 17 eventos → 4 casos detectados (T1110.003, T1078.002, T1558.003, T1098; cuentas privilegiadas a nivel 12) → 6 alertas en TheHive con tag itdr.
+- Pendiente: la IP origen no se extrae (src=None, falta mapear win.eventdata.ipAddress en extract_src_ip); bloque `identidad` en el triaje (ITDR-3); la 92213 de PCBeto sigue llegando.
+
+### 2026-12-19 · manager (limpieza)
+- Estado: ok
+- Resumen: 92213 silenciada en PCBeto con la regla 100900 (`wazuh/rules/smartsoc_tuning.xml`, montada por el compose). Causa: PowerShell crea `%TEMP%\__PSScriptPolicyTest_*.ps1` en cada arranque. Verificado: ninguna 92213 tras el reinicio del manager. TheHive: 401 alertas antiguas (hydra 2502/40111/5551/5763 y 92213) marcadas como Ignored (cerradas, no borradas); quedan 14 en New (6 ITDR + 8 sueltas).

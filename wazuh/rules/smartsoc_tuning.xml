@@ -1,0 +1,16 @@
+<!--
+  SmartSOC · ajuste de ruido (IDs 100900-100999). Montado en el manager como
+  /var/ossec/etc/rules/smartsoc_tuning.xml (docker-compose.yml).
+-->
+<group name="smartsoc_tuning,">
+
+  <!-- 92213 en el host del usuario (PCBeto, equipo PC_Beto): la dispara PowerShell en cada
+       arranque al crear %TEMP%\__PSScriptPolicyTest_*.ps1. 150 alertas falsas en TheHive
+       entre el 12/12 y el 19/12/2026. Decisión del usuario: silenciar en ese equipo. -->
+  <rule id="100900" level="0">
+    <if_sid>92213</if_sid>
+    <field name="win.system.computer">^PC_Beto$</field>
+    <description>SmartSOC: 92213 silenciada en PCBeto (ruido de PowerShell en Temp)</description>
+  </rule>
+
+</group>

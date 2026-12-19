@@ -67,3 +67,9 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 - Resumen: (1) 8 campos personalizados (grupo SmartSOC: wazuh-regla, wazuh-nivel, wazuh-agente, severidad-llm, severidad-final, fp-ia, mitre-tactica, eventos) y tipo de observable `user-account`; la integración rellena campos y saca observables de cuentas, proceso, fichero, hash y registro. (2) Agrupado en custom-thehive: misma clave agente|regla|IP en 10 min (SMARTSOC_GROUP_WINDOW) suma en `eventos` sin llamar al LLM (estado en /var/ossec/logs/smartsoc_grupos.json con flock). (3) Plantilla de caso `SOC-Incidente` con 6 tareas (N1 validar/alcance/decidir, N2 contener con aprobación/erradicar, lecciones) y promoción automática a caso de alertas alta/crítica no FP según la IA (SMARTSOC_AUTOCASE). (4) Dashboard compartido «SmartSOC · Visión SOC» (9 widgets: IA frente a Python, FP, regla, táctica, agente, estados).
 - Prueba: replay ITDR x2 → 6 alertas + 6 casos con playbook; la segunda tanda agrupada (~1 s por evento, sin LLM). Tests: 15 OK (a mano).
 - Ojo: lo creado en TheHive (campos, plantilla, dashboard) vive en su base de datos, no en el repo. Pendiente: script de aprovisionamiento para poder recrearlo.
+
+### 2026-12-19 · manager (cierre)
+- Estado: ok
+- Resumen: Cierre de sesión. Todo lo del día está en git (rama lab-local-setup, último commit e4dd81f: anonimizador con términos personales en fichero local ignorado). Lab parado (`docker compose stop`), VMs apagadas, Docker Desktop cerrado.
+- Hecho hoy: módulo ITDR E2E, 92213 silenciada en PCBeto, IP origen en eventos Windows, dataset parte 1 (22 alertas reales anonimizadas y etiquetadas), mejoras TheHive (campos personalizados, agrupado, casos con playbook N1/N2, dashboard).
+- Siguiente: (1) 3-5 casos de prompt injection en el dataset y script de evaluación del triaje; (2) script de aprovisionamiento de TheHive (campos, plantilla, dashboard viven solo en su BD); (3) bloque `identidad` en el triaje (ITDR-3).

@@ -72,4 +72,4 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 - Estado: ok
 - Resumen: Cierre de sesión. Todo lo del día está en git (rama lab-local-setup, último commit e4dd81f: anonimizador con términos personales en fichero local ignorado). Lab parado (`docker compose stop`), VMs apagadas, Docker Desktop cerrado.
 - Hecho hoy: módulo ITDR E2E, 92213 silenciada en PCBeto, IP origen en eventos Windows, dataset parte 1 (22 alertas reales anonimizadas y etiquetadas), mejoras TheHive (campos personalizados, agrupado, casos con playbook N1/N2, dashboard).
-- Siguiente: (1) 3-5 casos de prompt injection en el dataset y script de evaluación del triaje; (2) script de aprovisionamiento de TheHive (campos, plantilla, dashboard viven solo en su BD); (3) bloque `identidad` en el triaje (ITDR-3).
+- Siguiente: (1) 3-5 casos de prompt injection en el dataset y script de evaluación del triaje; (2) probar `scripts/thehive_setup.py` recreando TheHive desde cero (ya existe, sin verificar en limpio); (3) bloque `identidad` en el triaje (ITDR-3).

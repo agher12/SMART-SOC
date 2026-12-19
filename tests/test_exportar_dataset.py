@@ -6,13 +6,18 @@ spec = importlib.util.spec_from_file_location("exportar", ROOT / "scripts" / "ex
 exportar = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(exportar)
 
+# Términos ficticios: los reales viven en scripts/anon_terms.local.json (fuera de git).
+exportar.SUSTITUCIONES[:] = [("PC_Ana", "HOST-WIN01"), ("PCAna", "HOST-WIN01"), ("ana", "usuario1"), ("victima", "host-linux01")]
+exportar.USUARIOS_PALABRA.clear()
+exportar.USUARIOS_PALABRA.update({"ops": "usuario4"})
+
 
 def test_anonimiza_ips_usuarios_hosts_y_sid():
     anon = exportar.Anonimizador()
     alerta = {
-        "agent": {"name": "PCBeto", "ip": "172.24.192.1"},
-        "full_log": "Failed password for soc from 192.168.184.143 port 22 on victim",
-        "data": {"win": {"eventdata": {"user": "PC_Beto\\mi_usuario",
+        "agent": {"name": "PCAna", "ip": "172.24.192.1"},
+        "full_log": "Failed password for ops from 192.168.184.143 port 22 on victima",
+        "data": {"win": {"eventdata": {"user": "PC_Ana\\ana",
                                        "sid": "S-1-5-21-1111111111-2222222222-3333333333-1001"}}},
         "previous_output": "se elimina",
     }

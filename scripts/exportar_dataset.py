@@ -18,19 +18,25 @@ import json
 import re
 import sys
 from collections import defaultdict
+from pathlib import Path
 
-# Términos propios del laboratorio que no deben salir del equipo. Orden: del más largo al más corto.
-SUSTITUCIONES = [
-    ("parte_local_email", "usuario"),
-    ("PC_Beto", "HOST-WIN01"),
-    ("PCBeto", "HOST-WIN01"),
-    ("mi_usuario", "usuario1"),
-    ("beto", "usuario2"),
-    ("victim", "host-linux01"),
-    ("agher12", "usuario3"),
-]
-# Usuario "soc" de la VM víctima: solo como palabra completa (no tocar "SmartSOC", "socket"…).
-USUARIOS_PALABRA = {"soc": "usuario4"}
+# Términos propios del laboratorio que no deben salir del equipo (usuarios, hosts, correo).
+# NO se escriben aquí (el repo es público): se leen de scripts/anon_terms.local.json, ignorado por git.
+# Formato: {"sustituciones": [["termino", "alias"], ...], "palabras": {"usuario": "alias"}}
+# Ver scripts/anon_terms.example.json.
+TERMS_FILE = Path(__file__).with_name("anon_terms.local.json")
+
+
+def cargar_terminos(path: Path = TERMS_FILE) -> tuple[list[tuple[str, str]], dict[str, str]]:
+    if not path.exists():
+        sys.exit(f"Falta {path.name}: copia anon_terms.example.json y pon tus términos (no se sube a git).")
+    datos = json.loads(path.read_text(encoding="utf-8"))
+    sust = sorted(((a, b) for a, b in datos.get("sustituciones", [])), key=lambda t: -len(t[0]))
+    return sust, dict(datos.get("palabras", {}))
+
+
+SUSTITUCIONES: list[tuple[str, str]] = []
+USUARIOS_PALABRA: dict[str, str] = {}
 
 # SID de cuenta local o de dominio: identifica el equipo. Se cambia el dominio y se mantiene el RID.
 SID_RE = re.compile(r"S-1-5-21-\d+-\d+-\d+")
@@ -78,8 +84,7 @@ def sensibles(texto: str, ips_originales: set[str]) -> list[str]:
     encontrados = [t for t, _ in SUSTITUCIONES if t.lower() in texto.lower()]
     encontrados += [ip for ip in ips_originales if re.search(rf"(?<![\d.]){re.escape(ip)}(?![\d.])", texto)]
     encontrados += [sid for sid in SID_RE.findall(texto) if sid != SID_FICTICIO]
-    if re.search(r"\bsoc\b", texto):
-        encontrados.append("soc")
+    encontrados += [u for u in USUARIOS_PALABRA if re.search(rf"\b{re.escape(u)}\b", texto)]
     return encontrados
 
 
@@ -108,6 +113,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--nivel-min", type=int, default=3)
     ap.add_argument("--reglas", default="", help="IDs separados por comas (vacío = todas)")
     args = ap.parse_args(argv)
+    sust, palabras = cargar_terminos()
+    SUSTITUCIONES[:] = sust
+    USUARIOS_PALABRA.clear()
+    USUARIOS_PALABRA.update(palabras)
 
     # Algunos eventos de Windows llegan en latin-1: no se pierde la alerta por un carácter.
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")

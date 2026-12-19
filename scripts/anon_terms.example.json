@@ -1,0 +1,23 @@
+{
+  "sustituciones": [
+    [
+      "MI-PC",
+      "HOST-WIN01"
+    ],
+    [
+      "mi_usuario_windows",
+      "usuario1"
+    ],
+    [
+      "nombre_vm_victima",
+      "host-linux01"
+    ],
+    [
+      "parte_local_de_mi_email",
+      "usuario"
+    ]
+  ],
+  "palabras": {
+    "usuario_ssh_vm": "usuario4"
+  }
+}

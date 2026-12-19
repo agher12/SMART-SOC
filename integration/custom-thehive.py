@@ -5,16 +5,25 @@ Wazuh ejecuta este script como integración personalizada:
     custom-thehive <alert_file> <api_key> <hook_url>
 
 Lee la alerta, pide a un LLM local un triaje estructurado y crea una
-alerta enriquecida (con observables) en TheHive.
+alerta enriquecida (observables y campos personalizados) en TheHive.
+Agrupa eventos repetidos (mismo agente, regla e IP) en una sola alerta y
+promociona a caso las alertas graves que la IA no ve como falso positivo.
 """
 from __future__ import annotations  # el Python de Wazuh 4.7 es < 3.10 (sintaxis str | None)
 
 import json
 import os
+import re
 import sys
+import time
 from datetime import datetime, timezone
 
 import requests
+
+try:
+    import fcntl  # solo Linux (contenedor de Wazuh); en Windows los tests corren sin bloqueo
+except ImportError:
+    fcntl = None
 
 OLLAMA_URL = os.getenv("SMARTSOC_OLLAMA_URL", "http://172.17.0.1:11434/api/generate")
 OLLAMA_MODEL = os.getenv("SMARTSOC_MODEL", "tinyllama")
@@ -27,6 +36,13 @@ AGENT_ALLOWLIST = {a.strip() for a in os.getenv("SMARTSOC_AGENTS", "").split(","
 OTHER_AGENTS_MIN_LEVEL = int(os.getenv("SMARTSOC_OTHER_MIN_LEVEL", "12"))
 VERIFY_TLS =os.getenv("SMARTSOC_VERIFY_TLS", "false").lower() == "true"
 LOG_FILE = os.getenv("SMARTSOC_LOG", "/var/ossec/logs/integrations.log")
+# Agrupado: eventos con la misma clave (agente, regla, IP) dentro de esta ventana suman en la misma alerta.
+GROUP_WINDOW = int(os.getenv("SMARTSOC_GROUP_WINDOW", "600"))
+GROUP_STATE = os.getenv("SMARTSOC_GROUP_STATE", "/var/ossec/logs/smartsoc_grupos.json")
+# Promoción automática a caso (plantilla de TheHive) de las alertas graves que no son FP según la IA.
+AUTOCASE = os.getenv("SMARTSOC_AUTOCASE", "true").lower() == "true"
+CASE_TEMPLATE = os.getenv("SMARTSOC_CASE_TEMPLATE", "SOC-Incidente")
+AUTOCASE_SEVERITIES = {"alta", "critica"}
 
 # Prompt, preparar_variables() y calcular_severidad() vienen de tests/alerta_triaje.py (banco de
 # pruebas con LangChain). Un test comprueba que ambas copias coinciden.
@@ -216,7 +232,8 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
     level = int(rule.get("level", 0))
     # La severidad la decide Python, no el LLM; "is True" ignora valores raros.
     falso_positivo = triage.get("falso_positivo") is True
-    severity = SEVERITY_MAP[calcular_severidad(alert, falso_positivo)]
+    sev_final = calcular_severidad(alert, falso_positivo)
+    severity = SEVERITY_MAP[sev_final]
     acciones = "\n".join(f"- {a}" for a in triage.get("acciones", []) or []) or "- (sin sugerencias)"
     agent = alert.get("agent", {})
 
@@ -233,11 +250,7 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
         f"_Triaje generado automáticamente: validar antes de actuar._"
     )
 
-    observables = []
-    if src_ip:
-        observables.append({"dataType": "ip", "data": src_ip, "message": "IP origen"})
-    if agent.get("name"):
-        observables.append({"dataType": "hostname", "data": agent["name"], "message": "Host afectado"})
+    observables = extract_observables(alert, src_ip)
 
     tags = ["wazuh", "smartsoc", f"rule:{rule.get('id')}"]
     tags += [f"mitre:{t}" for t in rule.get("mitre", {}).get("id", [])]
@@ -253,7 +266,105 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
         "severity": severity,
         "tags": tags,
         "observables": observables,
+        "customFields": build_custom_fields(alert, triage, sev_final),
     }
+
+
+def build_custom_fields(alert: dict, triage: dict, sev_final: str) -> dict:
+    """Campos filtrables en TheHive: separa lo que dice la IA de lo que decide Python."""
+    rule = alert.get("rule", {})
+    campos = {
+        "wazuh-regla": str(rule.get("id", "")),
+        "wazuh-nivel": int(rule.get("level", 0)),
+        "wazuh-agente": alert.get("agent", {}).get("name", ""),
+        "severidad-final": sev_final,
+        "fp-ia": triage.get("falso_positivo") is True,
+        "eventos": 1,
+    }
+    if triage.get("severidad") in SEVERITY_MAP:
+        campos["severidad-llm"] = triage["severidad"]
+    tacticas = rule.get("mitre", {}).get("tactic", [])
+    if tacticas:
+        campos["mitre-tactica"] = ", ".join(tacticas)
+    return campos
+
+
+def extract_observables(alert: dict, src_ip: str | None) -> list[dict]:
+    """IP, host, cuentas, proceso, fichero, hash y clave de registro, sin duplicados."""
+    data = alert.get("data", {})
+    ed = data.get("win", {}).get("eventdata", {})
+    obs: list[dict] = []
+
+    def add(tipo: str, valor, msg: str) -> None:
+        valor = str(valor or "").strip()
+        if valor and valor != "-" and not any(o["dataType"] == tipo and o["data"] == valor for o in obs):
+            obs.append({"dataType": tipo, "data": valor, "message": msg})
+
+    add("ip", src_ip, "IP origen")
+    add("hostname", alert.get("agent", {}).get("name"), "Host afectado (agente Wazuh)")
+    add("hostname", data.get("win", {}).get("system", {}).get("computer"), "Equipo del evento")
+    for campo, msg in (("srcuser", "Cuenta origen"), ("dstuser", "Cuenta destino")):
+        add("user-account", data.get(campo), msg)
+    for campo, msg in (("targetUserName", "Cuenta objetivo"), ("subjectUserName", "Cuenta que actúa"),
+                       ("user", "Usuario del proceso"), ("serviceName", "Servicio / cuenta con SPN"),
+                       ("memberName", "Miembro añadido")):
+        add("user-account", ed.get(campo), msg)
+    add("filename", ed.get("image"), "Proceso")
+    add("filename", ed.get("targetFilename"), "Fichero creado")
+    add("registry", ed.get("targetObject"), "Clave de registro")
+    m = re.search(r"SHA256=([0-9A-Fa-f]{64})", ed.get("hashes", ""))
+    if m:
+        add("hash", m.group(1).lower(), "SHA256 del proceso")
+    return obs
+
+
+def group_key(alert: dict, src_ip: str | None) -> str:
+    return f"{alert.get('agent', {}).get('name', '')}|{alert.get('rule', {}).get('id', '')}|{src_ip or ''}"
+
+
+def group_event(key: str, now: float | None = None, path: str = GROUP_STATE,
+                window: int = GROUP_WINDOW) -> tuple[bool, dict]:
+    """Registra el evento. Devuelve (es_nuevo, entrada). La entrada se reserva antes de llamar
+    al LLM para que los eventos que llegan mientras tanto sumen en vez de crear otra alerta."""
+    now = now or time.time()
+    with open(path + ".lock", "w") as lock:
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            with open(path) as f:
+                estado = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            estado = {}
+        estado = {k: v for k, v in estado.items() if now - v.get("last", 0) <= window}
+        entrada = estado.get(key)
+        nuevo = entrada is None
+        if nuevo:
+            entrada = {"count": 1, "first": now, "last": now, "id": None}
+        else:
+            entrada["count"] += 1
+            entrada["last"] = now
+        estado[key] = entrada
+        with open(path, "w") as f:
+            json.dump(estado, f)
+    return nuevo, dict(entrada)
+
+
+def group_set_id(key: str, alert_id: str, path: str = GROUP_STATE) -> int:
+    """Guarda el ID de TheHive de la alerta del grupo y devuelve el contador actual."""
+    with open(path + ".lock", "w") as lock:
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            with open(path) as f:
+                estado = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return 1
+        if key in estado:
+            estado[key]["id"] = alert_id
+            with open(path, "w") as f:
+                json.dump(estado, f)
+            return estado[key]["count"]
+        return 1
 
 
 def main(argv: list[str]) -> int:
@@ -276,22 +387,64 @@ def main(argv: list[str]) -> int:
         return 0
 
     rule = alert.get("rule", {})
+    headers = {"Authorization": f"Bearer {api_key}"}
+    key = group_key(alert, src_ip)
+    try:
+        nuevo, entrada = group_event(key)
+    except OSError as e:  # sin estado, se procesa como siempre
+        log(f"[WARN] Agrupado no disponible: {e}")
+        nuevo, entrada = True, {"count": 1, "id": None}
+
+    if not nuevo:
+        # Evento repetido: no se llama al LLM, solo se actualiza el contador de la alerta existente.
+        if entrada.get("id"):
+            update_count(hook_url, headers, entrada["id"], entrada["count"])
+        log(f"[GRUPO] {key} eventos={entrada['count']} alerta={entrada.get('id') or 'pendiente'}")
+        return 0
+
     triage = ask_llm(alert)
     payload = build_alert(alert, triage, src_ip)
 
     try:
-        r = requests.post(
-            f"{hook_url}/api/v1/alert",
-            json=payload,
-            headers={"Authorization": f"Bearer {api_key}"},
-            verify=VERIFY_TLS,
-            timeout=15,
-        )
+        r = requests.post(f"{hook_url}/api/v1/alert", json=payload, headers=headers,
+                          verify=VERIFY_TLS, timeout=15)
         log(f"[OK] TheHive status={r.status_code} src={src_ip} rule={rule.get('id')}")
-        return 0 if r.ok else 1
+        if not r.ok:
+            log(f"[ERROR] TheHive respondió: {r.text[:300]}")
+            return 1
     except requests.RequestException as e:
         log(f"[ERROR] Envío a TheHive: {e}")
         return 1
+
+    alert_id = r.json().get("_id")
+    if alert_id:
+        try:
+            count = group_set_id(key, alert_id)
+            if count > 1:  # llegaron repetidos mientras el LLM pensaba
+                update_count(hook_url, headers, alert_id, count)
+        except OSError:
+            pass
+        sev_final = payload["customFields"]["severidad-final"]
+        if AUTOCASE and sev_final in AUTOCASE_SEVERITIES and not payload["customFields"]["fp-ia"]:
+            promote_to_case(hook_url, headers, alert_id)
+    return 0
+
+
+def update_count(hook_url: str, headers: dict, alert_id: str, count: int) -> None:
+    try:
+        requests.patch(f"{hook_url}/api/v1/alert/{alert_id}", json={"customFields": {"eventos": count}},
+                       headers=headers, verify=VERIFY_TLS, timeout=15)
+    except requests.RequestException as e:
+        log(f"[WARN] No se pudo actualizar el contador de {alert_id}: {e}")
+
+
+def promote_to_case(hook_url: str, headers: dict, alert_id: str) -> None:
+    try:
+        r = requests.post(f"{hook_url}/api/v1/alert/{alert_id}/case", json={"caseTemplate": CASE_TEMPLATE},
+                          headers=headers, verify=VERIFY_TLS, timeout=15)
+        log(f"[CASO] alerta={alert_id} status={r.status_code}" + ("" if r.ok else f" {r.text[:200]}"))
+    except requests.RequestException as e:
+        log(f"[WARN] No se pudo crear el caso para {alert_id}: {e}")
 
 
 if __name__ == "__main__":

@@ -12,3 +12,4 @@ Críticas (siempre se consultan al usuario): **credenciales y certificados**, **
 | 2026-11-21 | docker-expert | Quitar Ollama nativo del inicio de Windows | consultada | Ollama.lnk movido a ~/Documents/autostart-desactivado |
 | 2026-12-19 | usuario | Propuesta ITDR-0 (módulo de identidad v2.1): replay JSON en victim, reglas itdr_rules.xml, tag itdr, bloque identidad en el triaje. Ver docs/agents/propuesta-itdr.md | manager (no crítica) | aprobada y montada el 2026-12-19 (E2E OK) |
 | 2026-12-19 | manager | Silenciar 92213 en PCBeto (regla 100900) y marcar Ignored 401 alertas antiguas en TheHive | consultada | hecho |
+| 2026-12-19 | usuario | Mejoras TheHive: campos personalizados, agrupado de repetidas, plantilla de caso N1/N2 con autopromoción alta/crítica no FP, dashboard SOC | consultada | hecho |

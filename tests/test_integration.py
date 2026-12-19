@@ -87,3 +87,40 @@ def test_itdr_tag_solo_en_reglas_de_identidad():
     itdr = {**ALERT, "rule": {**ALERT["rule"], "groups": ["itdr", "identity"]}}
     assert "itdr" in smartsoc.build_alert(itdr, triage, None)["tags"]
     assert "itdr" not in smartsoc.build_alert(ALERT, triage, None)["tags"]
+
+
+def test_campos_personalizados_separan_ia_y_python():
+    triage = {"resumen": "x", "acciones": [], "severidad": "baja", "falso_positivo": True}
+    alerta = {"rule": {"id": "92213", "level": 15, "mitre": {"tactic": ["Command and Control"]}},
+              "agent": {"name": "PCBeto"}}
+    campos = smartsoc.build_alert(alerta, triage, None)["customFields"]
+    assert campos["severidad-llm"] == "baja"           # lo que opina la IA
+    assert campos["severidad-final"] == "critica"      # lo que decide Python (nivel 15, no rebaja)
+    assert campos["fp-ia"] is True
+    assert campos["wazuh-regla"] == "92213" and campos["wazuh-nivel"] == 15
+    assert campos["mitre-tactica"] == "Command and Control" and campos["eventos"] == 1
+
+
+def test_observables_de_identidad_y_proceso():
+    alerta = {"agent": {"name": "victim"}, "data": {"win": {
+        "system": {"computer": "DC01.lab.local"},
+        "eventdata": {"targetUserName": "svc_backup", "subjectUserName": "-", "image": "C:\\x.exe",
+                      "hashes": "MD5=AA,SHA256=" + "AB" * 32}}}}
+    obs = {(o["dataType"], o["data"]) for o in smartsoc.extract_observables(alerta, "10.0.0.9")}
+    assert ("ip", "10.0.0.9") in obs and ("hostname", "DC01.lab.local") in obs
+    assert ("user-account", "svc_backup") in obs and ("filename", "C:\\x.exe") in obs
+    assert ("hash", "ab" * 32) in obs
+    assert not any(v == "-" for _, v in obs)
+
+
+def test_agrupado_por_clave_y_ventana(tmp_path=None):
+    import tempfile
+    path = str(Path(tempfile.mkdtemp()) / "grupos.json")
+    k = "victim|5763|10.0.0.9"
+    assert smartsoc.group_event(k, now=1000, path=path, window=600)[0] is True
+    nuevo, e = smartsoc.group_event(k, now=1100, path=path, window=600)
+    assert nuevo is False and e["count"] == 2
+    assert smartsoc.group_set_id(k, "~123", path=path) == 2
+    assert smartsoc.group_event(k, now=1200, path=path, window=600)[1]["id"] == "~123"
+    assert smartsoc.group_event("victim|5763|10.0.0.8", now=1200, path=path, window=600)[0] is True
+    assert smartsoc.group_event(k, now=2000, path=path, window=600)[0] is True   # ventana caducada

@@ -59,6 +59,13 @@ docker compose exec wazuh.manager sh -c "chown root:wazuh /var/ossec/integration
 # añade wazuh/ossec-integration.xml a ossec.conf con tu API key de TheHive y reinicia el manager
 ```
 
+TheHive (campos personalizados, plantilla de caso con playbook N1/N2 y dashboard SOC, definidos en `config/thehive/`):
+
+```bash
+# credenciales por variables de entorno: THEHIVE_ADMIN_USER/_PASSWORD y THEHIVE_ORG_USER/_PASSWORD
+python scripts/thehive_setup.py            # idempotente; --actualizar sobrescribe plantilla y dashboard
+```
+
 ## Tests
 
 ```bash

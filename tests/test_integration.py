@@ -124,3 +124,45 @@ def test_agrupado_por_clave_y_ventana(tmp_path=None):
     assert smartsoc.group_event(k, now=1200, path=path, window=600)[1]["id"] == "~123"
     assert smartsoc.group_event("victim|5763|10.0.0.8", now=1200, path=path, window=600)[0] is True
     assert smartsoc.group_event(k, now=2000, path=path, window=600)[0] is True   # ventana caducada
+
+
+def test_reglas_de_operacion_no_llegan_a_caso():
+    triage = {"resumen": "x", "acciones": [], "severidad": "alta"}
+    flood = {"rule": {"id": "204", "level": 12, "groups": ["wazuh", "agent_flooding"]},
+             "agent": {"name": "PCBeto"}}
+    a = smartsoc.build_alert(flood, triage, None)
+    assert a["customFields"]["severidad-final"] == "media"
+    assert a["severity"] == 2 and "operacion" in a["tags"]
+    assert "media" not in smartsoc.AUTOCASE_SEVERITIES
+    # Una regla de seguridad del mismo nivel no se toca.
+    ataque = {"rule": {"id": "100211", "level": 12, "groups": ["itdr"]}, "agent": {"name": "victim"}}
+    b = smartsoc.build_alert(ataque, triage, None)
+    assert b["customFields"]["severidad-final"] == "critica" and "operacion" not in b["tags"]
+
+
+def _caso(cid, agente, lista=True):
+    if lista:
+        return {"_id": cid, "customFields": [{"name": "wazuh-agente", "value": agente}]}
+    return {"_id": cid, "customFields": {"wazuh-agente": agente}}
+
+
+def test_busca_caso_abierto_de_la_misma_regla_y_agente():
+    resp = MagicMock(ok=True, **{"json.return_value": [_caso("~1", "victim"), _caso("~2", "PCBeto", False)]})
+    with patch.object(smartsoc.requests, "post", return_value=resp) as post:
+        assert smartsoc.find_open_case("http://th", {}, "204", "PCBeto") == "~2"
+        assert smartsoc.find_open_case("http://th", {}, "204", "otro") is None
+    filtro = post.call_args.kwargs["json"]["query"][1]["_and"]
+    assert {"_eq": {"_field": "tags", "_value": "rule:204"}} in filtro
+    assert {"_not": {"_eq": {"_field": "stage", "_value": "Closed"}}} in filtro
+
+
+def test_busqueda_de_caso_fallida_no_rompe():
+    with patch.object(smartsoc.requests, "post", side_effect=smartsoc.requests.ConnectionError("x")):
+        assert smartsoc.find_open_case("http://th", {}, "204", "PCBeto") is None
+
+
+def test_si_no_se_puede_unir_se_abre_caso():
+    with patch.object(smartsoc.requests, "post", return_value=MagicMock(ok=False, status_code=400, text="no")), \
+         patch.object(smartsoc, "promote_to_case") as promote:
+        smartsoc.merge_into_case("http://th", {}, "~a", "~c")
+    promote.assert_called_once_with("http://th", {}, "~a")

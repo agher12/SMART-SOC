@@ -7,7 +7,9 @@ Wazuh ejecuta este script como integración personalizada:
 Lee la alerta, pide a un LLM local un triaje estructurado y crea una
 alerta enriquecida (observables y campos personalizados) en TheHive.
 Agrupa eventos repetidos (mismo agente, regla e IP) en una sola alerta y
-promociona a caso las alertas graves que la IA no ve como falso positivo.
+promociona a caso las alertas graves que la IA no ve como falso positivo; si ya hay
+un caso abierto de la misma regla y agente, la une a él. Las reglas de operación
+(salud de Wazuh) no abren caso.
 """
 from __future__ import annotations  # el Python de Wazuh 4.7 es < 3.10 (sintaxis str | None)
 
@@ -43,6 +45,9 @@ GROUP_STATE = os.getenv("SMARTSOC_GROUP_STATE", "/var/ossec/logs/smartsoc_grupos
 AUTOCASE = os.getenv("SMARTSOC_AUTOCASE", "true").lower() == "true"
 CASE_TEMPLATE = os.getenv("SMARTSOC_CASE_TEMPLATE", "SOC-Incidente")
 AUTOCASE_SEVERITIES = {"alta", "critica"}
+# Grupos de reglas de operación (salud de Wazuh, no ataques): llegan a TheHive con la etiqueta
+# "operacion", como mucho con severidad "media" y sin caso automático.
+OPS_GROUPS = {g.strip() for g in os.getenv("SMARTSOC_OPS_GROUPS", "agent_flooding").split(",") if g.strip()}
 
 # Prompt, preparar_variables() y calcular_severidad() vienen de tests/alerta_triaje.py (banco de
 # pruebas con LangChain). Un test comprueba que ambas copias coinciden.
@@ -227,12 +232,20 @@ def ask_llm(alert: dict) -> dict:
     return triage
 
 
+def es_operacion(alert: dict, groups: set[str] = OPS_GROUPS) -> bool:
+    """True si la regla es de salud de la plataforma (p. ej. cola del agente saturada)."""
+    return bool(groups & set(alert.get("rule", {}).get("groups", [])))
+
+
 def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
     rule = alert.get("rule", {})
     level = int(rule.get("level", 0))
     # La severidad la decide Python, no el LLM; "is True" ignora valores raros.
     falso_positivo = triage.get("falso_positivo") is True
     sev_final = calcular_severidad(alert, falso_positivo)
+    operacion = es_operacion(alert)
+    if operacion and SEVERITY_MAP[sev_final] > SEVERITY_MAP["media"]:
+        sev_final = "media"
     severity = SEVERITY_MAP[sev_final]
     acciones = "\n".join(f"- {a}" for a in triage.get("acciones", []) or []) or "- (sin sugerencias)"
     agent = alert.get("agent", {})
@@ -256,6 +269,8 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
     tags += [f"mitre:{t}" for t in rule.get("mitre", {}).get("id", [])]
     if "itdr" in rule.get("groups", []):
         tags.append("itdr")
+    if operacion:
+        tags.append("operacion")
 
     return {
         "type": "SIEM-Alert",
@@ -426,8 +441,58 @@ def main(argv: list[str]) -> int:
             pass
         sev_final = payload["customFields"]["severidad-final"]
         if AUTOCASE and sev_final in AUTOCASE_SEVERITIES and not payload["customFields"]["fp-ia"]:
-            promote_to_case(hook_url, headers, alert_id)
+            case_id = find_open_case(hook_url, headers, str(rule.get("id")),
+                                     alert.get("agent", {}).get("name", ""))
+            if case_id:
+                merge_into_case(hook_url, headers, alert_id, case_id)
+            else:
+                promote_to_case(hook_url, headers, alert_id)
     return 0
+
+
+def _custom_field(obj: dict, name: str):
+    """Valor de un campo personalizado; TheHive lo devuelve como lista o como diccionario."""
+    cf = obj.get("customFields") or {}
+    if isinstance(cf, dict):
+        return cf.get(name)
+    return next((f.get("value") for f in cf if f.get("name") == name), None)
+
+
+def find_open_case(hook_url: str, headers: dict, rule_id: str, agent: str) -> str | None:
+    """Caso no cerrado de la misma regla y agente, para unir ahí la alerta en vez de abrir otro."""
+    query = {"query": [
+        {"_name": "listCase"},
+        {"_name": "filter", "_and": [
+            {"_eq": {"_field": "tags", "_value": f"rule:{rule_id}"}},
+            {"_not": {"_eq": {"_field": "stage", "_value": "Closed"}}},
+        ]},
+        {"_name": "sort", "_fields": [{"_createdAt": "desc"}]},
+        {"_name": "page", "from": 0, "to": 20},
+    ]}
+    try:
+        r = requests.post(f"{hook_url}/api/v1/query", json=query, headers=headers,
+                          verify=VERIFY_TLS, timeout=15)
+        if not r.ok:
+            log(f"[WARN] Búsqueda de caso abierto: {r.status_code} {r.text[:200]}")
+            return None
+        for case in r.json():
+            if _custom_field(case, "wazuh-agente") == agent:
+                return case.get("_id")
+    except (requests.RequestException, ValueError) as e:
+        log(f"[WARN] Búsqueda de caso abierto: {e}")
+    return None
+
+
+def merge_into_case(hook_url: str, headers: dict, alert_id: str, case_id: str) -> None:
+    try:
+        r = requests.post(f"{hook_url}/api/v1/alert/{alert_id}/merge/{case_id}", headers=headers,
+                          verify=VERIFY_TLS, timeout=15)
+        log(f"[CASO] alerta={alert_id} unida a caso={case_id} status={r.status_code}"
+            + ("" if r.ok else f" {r.text[:200]}"))
+        if not r.ok:  # si no se puede unir, mejor un caso duplicado que una alerta sin caso
+            promote_to_case(hook_url, headers, alert_id)
+    except requests.RequestException as e:
+        log(f"[WARN] No se pudo unir {alert_id} al caso {case_id}: {e}")
 
 
 def update_count(hook_url: str, headers: dict, alert_id: str, count: int) -> None:

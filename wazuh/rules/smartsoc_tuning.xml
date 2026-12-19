@@ -13,4 +13,22 @@
     <description>SmartSOC: 92213 silenciada en PCBeto (ruido de PowerShell en Temp)</description>
   </rule>
 
+  <!-- 92058 benigna: el Asistente de compatibilidad de programas (servicio PcaSvc) ejecuta cada
+       hora "sdbinst.exe -m -bg" como SYSTEM. Abrió casos "critica" falsos (caso 7, 19/12/2026).
+       Solo se baja ese patrón exacto (padre svchost con PcaSvc, usuario SYSTEM, argumentos -m -bg);
+       cualquier otro sdbinst (p. ej. instalar un .sdb para persistencia, T1546.011) sigue a nivel 12.
+       Nivel 3: queda en Wazuh para consulta, pero no llega a TheHive (integración desde nivel 10). -->
+  <rule id="100901" level="3">
+    <if_sid>92058</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+Windows\\+System32\\+svchost\.exe$</field>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)svchost\.exe -k LocalSystemNetworkRestricted -p -s PcaSvc$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\+System32\\+sdbinst\.exe -m -bg$</field>
+    <field name="win.eventdata.user" type="pcre2">^NT AUTHORITY\\+SYSTEM$</field>
+    <options>no_full_log</options>
+    <description>SmartSOC: sdbinst lanzado por el Asistente de compatibilidad (PcaSvc), benigno</description>
+    <mitre>
+      <id>T1546.011</id>
+    </mitre>
+  </rule>
+
 </group>

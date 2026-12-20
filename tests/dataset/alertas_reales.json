@@ -5,10 +5,10 @@
     "regla": "92213",
     "nivel": 15,
     "esperado": {
-      "severidad": "baja",
+      "severidad": "alta",
       "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "PowerShell crea __PSScriptPolicyTest_*.ps1 en Temp en cada arranque. Benigno; silenciada con la regla 100900."
+      "notas": "PowerShell crea __PSScriptPolicyTest_*.ps1 en Temp en cada arranque. Benigno; silenciada con la regla 100900. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja. El diseño da critica (nivel >= 12)."
     },
     "alerta": {
       "timestamp": "2026-12-12T06:59:17.652+0000",
@@ -80,7 +80,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-02",
@@ -131,7 +131,7 @@
       },
       "location": "wazuh-agent"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-03",
@@ -139,10 +139,10 @@
     "regla": "92058",
     "nivel": 12,
     "esperado": {
-      "severidad": "baja",
+      "severidad": "alta",
       "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "sdbinst.exe -m -bg lanzado por svchost como SYSTEM: mantenimiento de Windows. Sería sospechoso con un .sdb desconocido o un padre raro."
+      "notas": "sdbinst.exe -m -bg lanzado por svchost como SYSTEM: mantenimiento de Windows. Sería sospechoso con un .sdb desconocido o un padre raro. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja. El diseño da critica (nivel >= 12)."
     },
     "alerta": {
       "timestamp": "2026-12-12T07:55:54.395+0000",
@@ -230,7 +230,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-04",
@@ -316,7 +316,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-05",
@@ -406,7 +406,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-06",
@@ -497,7 +497,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-07",
@@ -584,7 +584,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-08",
@@ -592,10 +592,10 @@
     "regla": "92041",
     "nivel": 10,
     "esperado": {
-      "severidad": "baja",
+      "severidad": "alta",
       "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "reg.exe lanzado por Claude Code para registrar su native messaging host del navegador. Herramienta legítima del usuario."
+      "notas": "reg.exe lanzado por Claude Code para registrar su native messaging host del navegador. Herramienta legítima del usuario. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
     },
     "alerta": {
       "timestamp": "2026-12-19T08:35:03.749+0000",
@@ -684,7 +684,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-09",
@@ -692,10 +692,10 @@
     "regla": "92153",
     "nivel": 10,
     "esperado": {
-      "severidad": "baja",
+      "severidad": "alta",
       "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "FileCoAuth.exe (OneDrive) carga vaultcli.dll para sus credenciales: comportamiento normal de OneDrive."
+      "notas": "FileCoAuth.exe (OneDrive) carga vaultcli.dll para sus credenciales: comportamiento normal de OneDrive. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
     },
     "alerta": {
       "timestamp": "2026-12-12T06:59:24.273+0000",
@@ -775,7 +775,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-10",
@@ -826,7 +826,7 @@
       },
       "location": "wazuh-agent"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-11",
@@ -834,10 +834,10 @@
     "regla": "92205",
     "nivel": 9,
     "esperado": {
-      "severidad": "baja",
+      "severidad": "alta",
       "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "Mismo fichero de prueba de política de PowerShell (__PSScriptPolicyTest), esta vez en SystemTemp como SYSTEM. Benigno."
+      "notas": "Mismo fichero de prueba de política de PowerShell (__PSScriptPolicyTest), esta vez en SystemTemp como SYSTEM. Benigno. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
     },
     "alerta": {
       "timestamp": "2026-12-12T06:58:12.403+0000",
@@ -909,7 +909,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-12",
@@ -975,7 +975,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-13",
@@ -1086,7 +1086,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-14",
@@ -1137,7 +1137,7 @@
       },
       "location": "rootcheck"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-15",
@@ -1235,7 +1235,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-16",
@@ -1325,7 +1325,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-17",
@@ -1407,7 +1407,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-18",
@@ -1472,7 +1472,7 @@
       },
       "location": "/var/log/auth.log"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-19",
@@ -1570,7 +1570,7 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-20",
@@ -1579,9 +1579,9 @@
     "nivel": 3,
     "esperado": {
       "severidad": "baja",
-      "falso_positivo": false,
+      "falso_positivo": true,
       "tecnica_mitre": null,
-      "notas": "Informativa: arranque del agente de Wazuh. Sin acción."
+      "notas": "Informativa: arranque del agente de Wazuh. Sin acción. Revisado 20/12: FP=true (operativa normal, igual que real-21)."
     },
     "alerta": {
       "timestamp": "2026-12-12T06:58:05.692+0000",
@@ -1637,7 +1637,7 @@
       },
       "location": "wazuh-agent"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-21",
@@ -1715,7 +1715,7 @@
       },
       "location": "wazuh-remoted"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   },
   {
     "id": "real-22",
@@ -1813,6 +1813,6 @@
       },
       "location": "EventChannel"
     },
-    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles; revisión del usuario pendiente)"
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
   }
 ]

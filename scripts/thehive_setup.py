@@ -50,11 +50,17 @@ def cargar(nombre: str):
     return json.loads((CONFIG / nombre).read_text(encoding="utf-8"))
 
 
-def campos(admin: TheHive) -> None:
-    existentes = {c["name"] for c in admin.query({"_name": "listCustomField"})}
+def campos(admin: TheHive, actualizar: bool) -> None:
+    existentes = {c["name"]: c for c in admin.query({"_name": "listCustomField"})}
     for campo in cargar("custom_fields.json"):
-        if campo["name"] in existentes:
-            print(f"  = campo {campo['name']} (ya existe)")
+        previo = existentes.get(campo["name"])
+        if previo:
+            cambios = {k: campo[k] for k in ("displayName", "description") if campo.get(k) != previo.get(k)}
+            if actualizar and cambios:
+                admin.call("PATCH", f"/api/v1/customField/{previo['_id']}", cambios)
+                print(f"  ~ campo {campo['name']} ({', '.join(cambios)} actualizado)")
+            else:
+                print(f"  = campo {campo['name']} (ya existe)")
         else:
             admin.call("POST", "/api/v1/customField", campo)
             print(f"  + campo {campo['name']}")
@@ -104,7 +110,7 @@ def entorno(nombre: str) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--actualizar", action="store_true", help="sobrescribe la plantilla y el dashboard")
+    ap.add_argument("--actualizar", action="store_true", help="sobrescribe la plantilla y el dashboard, y actualiza nombre y descripción de los campos")
     args = ap.parse_args(argv)
 
     url = os.getenv("THEHIVE_URL", "http://localhost:9000")
@@ -113,7 +119,7 @@ def main(argv: list[str]) -> int:
 
     print(f"TheHive en {url}")
     print("Plataforma (superadmin):")
-    campos(admin)
+    campos(admin, args.actualizar)
     tipos_observable(admin)
     print("Organización (org-admin):")
     plantilla(org, args.actualizar)

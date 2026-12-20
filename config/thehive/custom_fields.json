@@ -39,15 +39,15 @@
     "name": "eventos",
     "displayName": "Eventos agrupados",
     "group": "SmartSOC",
-    "description": "Nï¿½mero de eventos iguales agrupados en esta alerta",
+    "description": "Número de eventos iguales agrupados en esta alerta",
     "type": "integer",
     "mandatory": false
   },
   {
     "name": "mitre-tactica",
-    "displayName": "Tï¿½ctica MITRE",
+    "displayName": "Táctica MITRE",
     "group": "SmartSOC",
-    "description": "Tï¿½ctica(s) MITRE ATT&CK de la regla",
+    "description": "Táctica(s) MITRE ATT&CK de la regla",
     "type": "string",
     "mandatory": false
   },
@@ -63,7 +63,7 @@
     "name": "wazuh-agente",
     "displayName": "Agente Wazuh",
     "group": "SmartSOC",
-    "description": "Agente que generï¿½ la alerta",
+    "description": "Agente que generó la alerta",
     "type": "string",
     "mandatory": false
   },

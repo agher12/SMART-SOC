@@ -171,7 +171,22 @@ Los eventos se generan con `scripts/itdr_replay.py` (replay JSON de eventos de s
 
 ## 🚀 Puesta en marcha
 
-**Requisitos:** Docker Desktop (WSL 2), unos 9 GB de RAM para los contenedores y Python 3.9+. Para atacar el laboratorio: VMware con una víctima Linux (agente Wazuh) y Parrot OS.
+**Requisitos:** Docker Desktop (WSL 2), Python 3.9+ y la RAM del perfil que elijas. Para atacar el laboratorio: VMware con una víctima Linux (agente Wazuh) y Parrot OS.
+
+### Perfiles de arranque
+
+No hace falta levantarlo todo siempre. RAM medida en el laboratorio (Windows 11, 16 GB) con `qwen2.5:3b` cargado:
+
+| Perfil | Para qué | Se levanta | RAM aprox. |
+|---|---|---|---|
+| **Lote** | Evaluar o ajustar el triaje con el dataset | `docker compose up -d ollama` | ~2,3 GB |
+| **Completo** | SIEM + IA + TheHive: ver alertas y casos de punta a punta | `docker compose up -d` (6 contenedores) | ~6,7 GB |
+| **Completo + víctima** | Detecciones con un agente Linux real (ITDR, sudo, SSH) | lo anterior + VM víctima (1,5 GB) | ~8,2 GB |
+| **Completo + ataque** | Lanzar hydra o nmap desde Parrot | lo anterior + Parrot (2 GB recomendado) | ~10 GB |
+
+> Con 16 GB de RAM, Parrot a 4 GB llegó a congelar el equipo: déjalo en 2 GB. En `~/.wslconfig`, `memory=9GB` deja margen al perfil completo.
+
+### Instalación
 
 ```bash
 # 1. Configuración y certificados del indexer
@@ -192,11 +207,36 @@ docker compose exec wazuh.manager sh -c "chown root:wazuh /var/ossec/integration
 python scripts/thehive_setup.py
 ```
 
-Comprobar que todo responde (contenedores, endpoints, modelo y red interna):
+### Prueba rápida
+
+Comprueba contenedores, endpoints, modelo y la red interna que usa la integración:
 
 ```powershell
 powershell -NoProfile -File scripts/status.ps1
 ```
+
+Salida esperada con el perfil completo (resumida):
+
+```text
+== Endpoints ==
+Servicio        URL                              HTTP Estado
+Wazuh indexer   https://localhost:9200           401  OK
+Wazuh dashboard https://localhost:443            302  OK
+Wazuh API       https://localhost:55000          401  OK
+TheHive         http://localhost:9000/api/status 200  OK
+Ollama          http://localhost:11434/api/tags  200  OK
+
+== Ollama: modelos ==
+Modelo configurado 'qwen2.5:3b': OK
+
+== Red interna (lo que usa la integracion) ==
+manager -> ollama: OK
+manager -> thehive: OK
+
+RESUMEN: todo OK
+```
+
+Los 401 y 302 son correctos: el servicio responde y pide autenticación. Si algo falla, el resumen cuenta los fallos y la línea en rojo dice cuál es.
 
 | Servicio | URL |
 |---|---|

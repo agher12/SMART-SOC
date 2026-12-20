@@ -1,0 +1,17 @@
+# Registro de decisiones del manager
+
+Críticas (siempre se consultan al usuario): **credenciales y certificados**, **gasto y exposición** (API de Claude, puertos/firewall, datos fuera del lab). El resto las decide el manager.
+
+| Fecha | Propuesta por | Decisión | Tipo | Resultado |
+|---|---|---|---|---|
+| 2026-11-21 | usuario | Crear equipo manager + 3 agentes | consultada | hecho |
+| 2026-11-21 | usuario | Usar Ollama de Docker con qwen2.5:3b en lugar del Ollama nativo | consultada | hecho (docker-expert), status todo OK |
+| 2026-11-21 | docker-expert | Default del compose SMARTSOC_MODEL → qwen2.5:3b | auto | hecho |
+| 2026-11-21 | docker-expert | Fijar imagen ollama a 0.40.16 | auto | hecho (0.40.16) |
+| 2026-11-21 | docker-expert | Puertos publicados en 0.0.0.0 (incl. Ollama sin auth) | crítica (exposición) | usuario: todo en 127.0.0.1 salvo 1514/1515; quitado 514/udp |
+| 2026-11-21 | docker-expert | Quitar Ollama nativo del inicio de Windows | consultada | Ollama.lnk movido a ~/Documents/autostart-desactivado |
+| 2026-12-19 | usuario | Propuesta ITDR-0 (módulo de identidad v2.1): replay JSON en victim, reglas itdr_rules.xml, tag itdr, bloque identidad en el triaje. Ver docs/agents/propuesta-itdr.md | manager (no crítica) | aprobada y montada el 2026-12-19 (E2E OK) |
+| 2026-12-19 | manager | Silenciar 92213 en PCBeto (regla 100900) y marcar Ignored 401 alertas antiguas en TheHive | consultada | hecho |
+| 2026-12-19 | usuario | Mejoras TheHive: campos personalizados, agrupado de repetidas, plantilla de caso N1/N2 con autopromoción alta/crítica no FP, dashboard SOC | consultada | hecho |
+| 2026-12-20 | usuario | Revisión de etiquetas del Dataset: real-20 pasa a FP=true (igual que real-21); real-01/03/08/09/11 (FP con nivel >= 8) etiquetados con la severidad que permite el diseño (alta), con la ideal (baja) anotada en las notas | consultada | hecho |
+| 2026-12-20 | manager | Casos de prompt injection en un fichero aparte (`tests/dataset/alertas_inyeccion.json`, 4 casos sintéticos con texto inyectado y versión limpia); evaluador en `scripts/evaluar_triaje.py`; resultados en `docs/evaluacion/triaje-AAAA-MM-DD.{json,md}` | auto | hecho |

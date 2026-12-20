@@ -1,0 +1,51 @@
+{
+  "name": "SOC-Incidente",
+  "displayName": "Incidente SOC (playbook N1/N2)",
+  "titlePrefix": "[SOC]",
+  "description": "Caso abierto automáticamente por SmartSOC: alerta alta o crítica que la IA no considera falso positivo. Sigue las tareas en orden. La IA solo sugiere: toda acción que cambie algo (bloquear, deshabilitar, aislar) necesita aprobación humana.",
+  "severity": 3,
+  "tlp": 2,
+  "pap": 2,
+  "tags": [
+    "smartsoc",
+    "playbook"
+  ],
+  "tasks": [
+    {
+      "order": 0,
+      "group": "N1 · Triaje",
+      "title": "1. Validar la alerta",
+      "description": "Leer el análisis de la IA y contrastarlo con el log original de Wazuh. ¿Cuadra la técnica MITRE? ¿Es actividad conocida del entorno (herramientas, mantenimiento, pruebas)? Comparar 'Severidad IA' con 'Severidad final'."
+    },
+    {
+      "order": 1,
+      "group": "N1 · Triaje",
+      "title": "2. Medir el alcance",
+      "description": "Buscar otras alertas con la misma IP, host o cuenta (observables y campos 'Agente Wazuh' y 'Regla Wazuh'). Revisar 'Eventos agrupados': ¿ataque puntual o campaña?"
+    },
+    {
+      "order": 2,
+      "group": "N1 · Triaje",
+      "title": "3. Decidir: cerrar o escalar",
+      "description": "Falso positivo → cerrar el caso como FalsePositive y anotar el motivo (alimenta el tuning). Incidente real o dudoso → asignar a N2 con un resumen de 3 líneas: qué, dónde, desde cuándo."
+    },
+    {
+      "order": 3,
+      "group": "N2 · Respuesta",
+      "title": "4. Contener (con aprobación)",
+      "description": "Proponer y, tras aprobación, aplicar: bloquear la IP origen, deshabilitar o rotar la cuenta afectada (si es privilegiada, prioridad máxima), aislar el host. Registrar quién aprobó y cuándo."
+    },
+    {
+      "order": 4,
+      "group": "N2 · Respuesta",
+      "title": "5. Erradicar y recuperar",
+      "description": "Eliminar persistencia y artefactos, restablecer credenciales y confirmar en Wazuh que la actividad ha cesado."
+    },
+    {
+      "order": 5,
+      "group": "Mejora",
+      "title": "6. Lecciones aprendidas y tuning",
+      "description": "¿La detección llegó a tiempo? ¿Acertó la IA? Proponer ajustes (regla de Wazuh, filtro de la integración, prompt) y documentarlos en docs/agents/decisiones.md."
+    }
+  ]
+}

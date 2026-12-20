@@ -1,0 +1,249 @@
+{
+  "title": "SmartSOC · Visión SOC",
+  "group": "default",
+  "description": "IA frente a reglas, falsos positivos, MITRE y playbook N1/N2.",
+  "status": "Shared",
+  "definition": {
+    "period": "last7Days",
+    "items": [
+      {
+        "type": "container",
+        "items": [
+          {
+            "id": "2e65-5d91-f77c-4a48-a1d3-6712226d24bc",
+            "type": "line",
+            "options": {
+              "series": [
+                {
+                  "agg": "count",
+                  "label": "Alertas",
+                  "filters": [],
+                  "type": "area-spline",
+                  "periodDateField": "_createdAt",
+                  "dateField": "_createdAt",
+                  "entity": "alert"
+                },
+                {
+                  "agg": "count",
+                  "label": "Casos",
+                  "filters": [],
+                  "type": "area-spline",
+                  "periodDateField": "_createdAt",
+                  "dateField": "_createdAt",
+                  "entity": "case"
+                }
+              ],
+              "query": {},
+              "interval": "1d",
+              "title": "Alertas y casos por día",
+              "log": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "items": [
+          {
+            "id": "0397-b5c1-577e-4960-b8f9-9e9401b7d2d5",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.severidad-final",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Severidad final (Python)",
+              "periodDateField": "_createdAt",
+              "customize": [
+                {
+                  "color": "#36cfc9",
+                  "name": "baja",
+                  "label": "baja"
+                },
+                {
+                  "color": "#ffa940",
+                  "name": "media",
+                  "label": "media"
+                },
+                {
+                  "color": "#d64b36",
+                  "name": "alta",
+                  "label": "alta"
+                },
+                {
+                  "color": "#871400",
+                  "name": "critica",
+                  "label": "crítica"
+                }
+              ]
+            }
+          },
+          {
+            "id": "4fe2-6183-a6a4-4be8-905b-b0eae8a37615",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.severidad-llm",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Severidad según la IA",
+              "periodDateField": "_createdAt",
+              "customize": [
+                {
+                  "color": "#36cfc9",
+                  "name": "baja",
+                  "label": "baja"
+                },
+                {
+                  "color": "#ffa940",
+                  "name": "media",
+                  "label": "media"
+                },
+                {
+                  "color": "#d64b36",
+                  "name": "alta",
+                  "label": "alta"
+                },
+                {
+                  "color": "#871400",
+                  "name": "critica",
+                  "label": "crítica"
+                }
+              ]
+            }
+          },
+          {
+            "id": "dd8c-cabc-ba8e-4f4b-b5dc-7b0b27fe8680",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.fp-ia",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "¿Falso positivo según la IA?",
+              "periodDateField": "_createdAt",
+              "customize": [
+                {
+                  "color": "#52c41a",
+                  "name": "true",
+                  "label": "FP"
+                },
+                {
+                  "color": "#d64b36",
+                  "name": "false",
+                  "label": "No FP"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "items": [
+          {
+            "id": "aa14-57a6-3c55-4f69-bb9d-6488f4364a9a",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.wazuh-regla",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Alertas por regla Wazuh",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          },
+          {
+            "id": "6aba-c06c-aa47-4561-ba73-188635e15eb8",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.mitre-tactica",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Alertas por táctica MITRE",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          },
+          {
+            "id": "8e82-a73a-c0ec-4528-be3c-bbe71e50fe5b",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "customFields.wazuh-agente",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Alertas por agente",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "items": [
+          {
+            "id": "1830-f1f6-c731-496d-946f-93e79481b049",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "status",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "alert",
+              "title": "Alertas por estado",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          },
+          {
+            "id": "a5ae-3c5f-8709-4532-9777-c622022d9fe2",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "status",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "case",
+              "title": "Casos por estado",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          },
+          {
+            "id": "5589-55fa-5b1d-495c-a112-4cc592c0a2c8",
+            "type": "donut",
+            "options": {
+              "stacked": false,
+              "field": "status",
+              "names": {},
+              "query": {},
+              "filters": [],
+              "entity": "task",
+              "title": "Tareas del playbook por estado",
+              "periodDateField": "_createdAt",
+              "customize": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

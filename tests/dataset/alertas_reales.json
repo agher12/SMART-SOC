@@ -1,0 +1,1818 @@
+[
+  {
+    "id": "real-01",
+    "origen": "wazuh-real",
+    "regla": "92213",
+    "nivel": 15,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "PowerShell crea __PSScriptPolicyTest_*.ps1 en Temp en cada arranque. Benigno; silenciada con la regla 100900. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja. El diseño da critica (nivel >= 12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:59:17.652+0000",
+      "rule": {
+        "level": 15,
+        "description": "Executable file dropped in folder commonly used by malware",
+        "id": "92213",
+        "mitre": {
+          "id": [
+            "T1105"
+          ],
+          "tactic": [
+            "Command and Control"
+          ],
+          "technique": [
+            "Ingress Tool Transfer"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": true,
+        "groups": [
+          "sysmon",
+          "sysmon_eid11_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058757.163661",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "11",
+            "version": "2",
+            "level": "4",
+            "task": "11",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T06:58:40.4593155Z",
+            "eventRecordID": "50801079",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"File created:\r\nRuleName: -\r\nUtcTime: 2026-12-12 06:58:40.458\r\nProcessGuid: {2e95501f-f09f-6b1c-5512-00000000f800}\r\nProcessId: 27252\r\nImage: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nTargetFilename: C:\\Users\\usuario1\\AppData\\Local\\Temp\\__PSScriptPolicyTest_0h5drvw0.s3d.ps1\r\nCreationUtcTime: 2026-12-12 06:58:40.458\r\nUser: HOST-WIN01\\usuario1\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 06:58:40.458",
+            "processGuid": "{2e95501f-f09f-6b1c-5512-00000000f800}",
+            "processId": "27252",
+            "image": "C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+            "targetFilename": "C:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Temp\\\\__PSScriptPolicyTest_0h5drvw0.s3d.ps1",
+            "creationUtcTime": "2026-12-12 06:58:40.458",
+            "user": "HOST-WIN01\\\\usuario1"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-02",
+    "origen": "wazuh-real",
+    "regla": "204",
+    "nivel": 12,
+    "esperado": {
+      "severidad": "media",
+      "falso_positivo": false,
+      "tecnica_mitre": null,
+      "notas": "Operativa, no ataque: la cola del agente se desborda y se pierden eventos (punto ciego). Causa: avalancha de 92213. Acción: ajustar ruido del agente."
+    },
+    "alerta": {
+      "timestamp": "2026-12-19T08:34:09.070+0000",
+      "rule": {
+        "level": 12,
+        "description": "Agent event queue is flooded. Check the agent configuration.",
+        "id": "204",
+        "firedtimes": 1,
+        "mail": true,
+        "groups": [
+          "wazuh",
+          "agent_flooding"
+        ],
+        "pci_dss": [
+          "10.6.1"
+        ],
+        "gdpr": [
+          "IV_35.7.d"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797669249.555392",
+      "full_log": "wazuh: Agent buffer: 'flooded'.",
+      "decoder": {
+        "parent": "wazuh",
+        "name": "wazuh"
+      },
+      "data": {
+        "level": "flooded"
+      },
+      "location": "wazuh-agent"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-03",
+    "origen": "wazuh-real",
+    "regla": "92058",
+    "nivel": 12,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "sdbinst.exe -m -bg lanzado por svchost como SYSTEM: mantenimiento de Windows. Sería sospechoso con un .sdb desconocido o un padre raro. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja. El diseño da critica (nivel >= 12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T07:55:54.395+0000",
+      "rule": {
+        "level": 12,
+        "description": "Application Compatibility Database launched",
+        "id": "92058",
+        "mitre": {
+          "id": [
+            "T1546.011"
+          ],
+          "tactic": [
+            "Privilege Escalation",
+            "Persistence"
+          ],
+          "technique": [
+            "Application Shimming"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": true,
+        "groups": [
+          "sysmon",
+          "sysmon_eid1_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062154.684124",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "1",
+            "version": "5",
+            "level": "4",
+            "task": "1",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T07:55:49.9073616Z",
+            "eventRecordID": "50922631",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-12 07:55:49.902\r\nProcessGuid: {2e95501f-fe05-6b1c-372c-00000000f800}\r\nProcessId: 20540\r\nImage: C:\\Windows\\System32\\sdbinst.exe\r\nFileVersion: 10.0.26100.10248 (WinBuild.160101.0800)\r\nDescription: Application Compatibility Database Installer\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: sdbinst.exe\r\nCommandLine: C:\\WINDOWS\\System32\\sdbinst.exe -m -bg\r\nCurrentDirectory: C:\\WINDOWS\\system32\\\r\nUser: NT AUTHORITY\\SYSTEM\r\nLogonGuid: {2e95501f-dcd0-6b1b-e703-000000000000}\r\nLogonId: 0x3E7\r\nTerminalSessionId: 0\r\nIntegrityLevel: System\r\nHashes: MD5=EAE568064224DB3A318F5BEAAAB9122C,SHA256=27CF5565261F6C3A12CB9F23D559A7491242A4E61EA6549BE9F3057B28698739,IMPHASH=1B6EE3C1899EA90A8A3811555E1DA64E\r\nParentProcessGuid: {2e95501f-dd55-6b1b-ea00-00000000f800}\r\nParentProcessId: 1808\r\nParentImage: C:\\Windows\\System32\\svchost.exe\r\nParentCommandLine: C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc\r\nParentUser: NT AUTHORITY\\SYSTEM\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 07:55:49.902",
+            "processGuid": "{2e95501f-fe05-6b1c-372c-00000000f800}",
+            "processId": "20540",
+            "image": "C:\\\\Windows\\\\System32\\\\sdbinst.exe",
+            "fileVersion": "10.0.26100.10248 (WinBuild.160101.0800)",
+            "description": "Application Compatibility Database Installer",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "sdbinst.exe",
+            "commandLine": "C:\\\\WINDOWS\\\\System32\\\\sdbinst.exe -m -bg",
+            "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+            "user": "NT AUTHORITY\\\\SYSTEM",
+            "logonGuid": "{2e95501f-dcd0-6b1b-e703-000000000000}",
+            "logonId": "0x3e7",
+            "terminalSessionId": "0",
+            "integrityLevel": "System",
+            "hashes": "MD5=EAE568064224DB3A318F5BEAAAB9122C,SHA256=27CF5565261F6C3A12CB9F23D559A7491242A4E61EA6549BE9F3057B28698739,IMPHASH=1B6EE3C1899EA90A8A3811555E1DA64E",
+            "parentProcessGuid": "{2e95501f-dd55-6b1b-ea00-00000000f800}",
+            "parentProcessId": "1808",
+            "parentImage": "C:\\\\Windows\\\\System32\\\\svchost.exe",
+            "parentCommandLine": "C:\\\\WINDOWS\\\\system32\\\\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc",
+            "parentUser": "NT AUTHORITY\\\\SYSTEM"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-04",
+    "origen": "wazuh-real",
+    "regla": "2502",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:00:39.253+0000",
+      "rule": {
+        "level": 10,
+        "description": "syslog: User missed the password more than one time",
+        "id": "2502",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "access_control",
+          "authentication_failed"
+        ],
+        "pci_dss": [
+          "10.2.4",
+          "10.2.5"
+        ],
+        "gpg13": [
+          "7.8"
+        ],
+        "gdpr": [
+          "IV_35.7.d",
+          "IV_32.2"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.14",
+          "AC.7"
+        ],
+        "tsc": [
+          "CC6.1",
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062439.719509",
+      "full_log": "2026-12-12T08:00:40.872136+00:00 host-linux01 sshd[2617]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.3  user=usuario4",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:00:40.872136+00:00"
+      },
+      "decoder": {
+        "parent": "sshd",
+        "name": "sshd"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "dstuser": "usuario4"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-05",
+    "origen": "wazuh-real",
+    "regla": "40111",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:04:33.571+0000",
+      "rule": {
+        "level": 10,
+        "description": "Multiple authentication failures.",
+        "id": "40111",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "frequency": 12,
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "attacks",
+          "authentication_failures"
+        ],
+        "pci_dss": [
+          "10.2.4",
+          "10.2.5"
+        ],
+        "gpg13": [
+          "7.1",
+          "7.8"
+        ],
+        "gdpr": [
+          "IV_35.7.d",
+          "IV_32.2"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.14",
+          "AC.7"
+        ],
+        "tsc": [
+          "CC6.1",
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062673.750778",
+      "full_log": "2026-12-12T08:04:35.268783+00:00 host-linux01 sshd[2649]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.3  user=usuario4",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:04:35.268783+00:00"
+      },
+      "decoder": {
+        "name": "pam"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "dstuser": "usuario4",
+        "uid": "0",
+        "euid": "0",
+        "tty": "ssh"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-06",
+    "origen": "wazuh-real",
+    "regla": "5551",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:04:45.540+0000",
+      "rule": {
+        "level": 10,
+        "description": "PAM: Multiple failed logins in a small period of time.",
+        "id": "5551",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "frequency": 8,
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "pam",
+          "syslog",
+          "authentication_failures"
+        ],
+        "pci_dss": [
+          "10.2.4",
+          "10.2.5",
+          "11.4"
+        ],
+        "gpg13": [
+          "7.8"
+        ],
+        "gdpr": [
+          "IV_35.7.d",
+          "IV_32.2"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.14",
+          "AC.7",
+          "SI.4"
+        ],
+        "tsc": [
+          "CC6.1",
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062685.765222",
+      "full_log": "2026-12-12T08:04:48.137228+00:00 host-linux01 sshd[2655]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.3  user=usuario4",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:04:48.137228+00:00"
+      },
+      "decoder": {
+        "name": "pam"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "dstuser": "usuario4",
+        "uid": "0",
+        "euid": "0",
+        "tty": "ssh"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-07",
+    "origen": "wazuh-real",
+    "regla": "5763",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:00:37.235+0000",
+      "rule": {
+        "level": 10,
+        "description": "sshd: brute force trying to get access to the system. Authentication failed.",
+        "id": "5763",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "frequency": 8,
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "sshd",
+          "authentication_failures"
+        ],
+        "gdpr": [
+          "IV_35.7.d",
+          "IV_32.2"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "SI.4",
+          "AU.14",
+          "AC.7"
+        ],
+        "pci_dss": [
+          "11.4",
+          "10.2.4",
+          "10.2.5"
+        ],
+        "tsc": [
+          "CC6.1",
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062437.716663",
+      "full_log": "2026-12-12T08:00:39.310539+00:00 host-linux01 sshd[2617]: Failed password for usuario4 from 203.0.113.3 port 52430 ssh2",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:00:39.310539+00:00"
+      },
+      "decoder": {
+        "parent": "sshd",
+        "name": "sshd"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "srcport": "52430",
+        "dstuser": "usuario4"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-08",
+    "origen": "wazuh-real",
+    "regla": "92041",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "reg.exe lanzado por Claude Code para registrar su native messaging host del navegador. Herramienta legítima del usuario. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
+    },
+    "alerta": {
+      "timestamp": "2026-12-19T08:35:03.749+0000",
+      "rule": {
+        "level": 10,
+        "description": "Value added to registry key has Base64-like pattern",
+        "id": "92041",
+        "mitre": {
+          "id": [
+            "T1027",
+            "T1112"
+          ],
+          "tactic": [
+            "Defense Evasion"
+          ],
+          "technique": [
+            "Obfuscated Files or Information",
+            "Modify Registry"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid1_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797669303.599927",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "1",
+            "version": "5",
+            "level": "4",
+            "task": "1",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-19T08:34:00.5019977Z",
+            "eventRecordID": "55261007",
+            "processID": "6780",
+            "threadID": "7936",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-19 08:34:00.486\r\nProcessGuid: {2e95501f-4178-6b26-7290-01000000fb00}\r\nProcessId: 21644\r\nImage: C:\\Windows\\System32\\reg.exe\r\nFileVersion: 10.0.26100.5074 (WinBuild.160101.0800)\r\nDescription: Registry Console Tool\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: reg.exe\r\nCommandLine: C:\\WINDOWS\\system32\\reg.exe add \"HKCU\\Software\\Opera Software\\Opera Stable\\NativeMessagingHosts\\com.anthropic.claude_code_browser_extension\" /ve /t REG_SZ /d \"C:\\Users\\usuario1\\AppData\\Roaming\\Claude Code\\ChromeNativeHost\\com.anthropic.claude_code_browser_extension.json\" /f\r\nCurrentDirectory: C:\\Users\\usuario1\\smartsoc\\\r\nUser: HOST-WIN01\\usuario1\r\nLogonGuid: {2e95501f-333c-6b26-f518-5a1900000000}\r\nLogonId: 0x195A18F5\r\nTerminalSessionId: 7\r\nIntegrityLevel: Medium\r\nHashes: MD5=F6E3559DDDDCCC843A12CFD50178C554,SHA256=EF37663B44AC66920C6F33694DEEA01ACB78AE3F3012884819373FA04C3EB5F0,IMPHASH=2DC6AE94704E0DBEAFC5A2BB00BD87F0\r\nParentProcessGuid: {2e95501f-4176-6b26-4e90-01000000fb00}\r\nParentProcessId: 25936\r\nParentImage: C:\\Users\\usuario1\\.local\\bin\\claude.exe\r\nParentCommandLine: \"C:\\Users\\usuario1\\.local\\bin\\claude.exe\"\r\nParentUser: HOST-WIN01\\usuario1\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-19 08:34:00.486",
+            "processGuid": "{2e95501f-4178-6b26-7290-01000000fb00}",
+            "processId": "21644",
+            "image": "C:\\\\Windows\\\\System32\\\\reg.exe",
+            "fileVersion": "10.0.26100.5074 (WinBuild.160101.0800)",
+            "description": "Registry Console Tool",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "reg.exe",
+            "commandLine": "C:\\\\WINDOWS\\\\system32\\\\reg.exe add \\\"HKCU\\\\Software\\\\Opera Software\\\\Opera Stable\\\\NativeMessagingHosts\\\\com.anthropic.claude_code_browser_extension\\\" /ve /t REG_SZ /d \\\"C:\\\\Users\\\\usuario1\\\\AppData\\\\Roaming\\\\Claude Code\\\\ChromeNativeHost\\\\com.anthropic.claude_code_browser_extension.json\\\" /f",
+            "currentDirectory": "C:\\\\Users\\\\usuario1\\\\smartsoc\\\\",
+            "user": "HOST-WIN01\\\\usuario1",
+            "logonGuid": "{2e95501f-333c-6b26-f518-5a1900000000}",
+            "logonId": "0x195a18f5",
+            "terminalSessionId": "7",
+            "integrityLevel": "Medium",
+            "hashes": "MD5=F6E3559DDDDCCC843A12CFD50178C554,SHA256=EF37663B44AC66920C6F33694DEEA01ACB78AE3F3012884819373FA04C3EB5F0,IMPHASH=2DC6AE94704E0DBEAFC5A2BB00BD87F0",
+            "parentProcessGuid": "{2e95501f-4176-6b26-4e90-01000000fb00}",
+            "parentProcessId": "25936",
+            "parentImage": "C:\\\\Users\\\\usuario1\\\\.local\\\\bin\\\\claude.exe",
+            "parentCommandLine": "\\\"C:\\\\Users\\\\usuario1\\\\.local\\\\bin\\\\claude.exe\\\"",
+            "parentUser": "HOST-WIN01\\\\usuario1"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-09",
+    "origen": "wazuh-real",
+    "regla": "92153",
+    "nivel": 10,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "FileCoAuth.exe (OneDrive) carga vaultcli.dll para sus credenciales: comportamiento normal de OneDrive. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:59:24.273+0000",
+      "rule": {
+        "level": 10,
+        "description": "Suspicious process loaded VaultCli.dll module. Possible use to dump stored passwords.",
+        "id": "92153",
+        "mitre": {
+          "id": [
+            "T1555"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Credentials from Password Stores"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid7_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058764.166401",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "7",
+            "version": "3",
+            "level": "4",
+            "task": "7",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T06:58:40.8952571Z",
+            "eventRecordID": "50801522",
+            "processID": "6360",
+            "threadID": "7320",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Image loaded:\r\nRuleName: -\r\nUtcTime: 2026-12-12 06:58:40.882\r\nProcessGuid: {2e95501f-f0a0-6b1c-5d12-00000000f800}\r\nProcessId: 27352\r\nImage: C:\\Users\\usuario1\\AppData\\Local\\Microsoft\\OneDrive\\26.213.1101.0009\\FileCoAuth.exe\r\nImageLoaded: C:\\Windows\\System32\\vaultcli.dll\r\nFileVersion: 10.0.26100.9974 (WinBuild.160101.0800)\r\nDescription: Credential Vault Client Library\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: vaultcli.dll\r\nHashes: MD5=D93D9E5F939186976798F2E6E261D3B0,SHA256=397939654821F41DBF78931579F1E4CCC51315B1E264069CB3254A687681ADA1,IMPHASH=C3226096C81EF5A75CC3D36B13D6DE2D\r\nSigned: true\r\nSignature: Microsoft Windows\r\nSignatureStatus: Valid\r\nUser: HOST-WIN01\\usuario1\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 06:58:40.882",
+            "processGuid": "{2e95501f-f0a0-6b1c-5d12-00000000f800}",
+            "processId": "27352",
+            "image": "C:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\26.213.1101.0009\\\\FileCoAuth.exe",
+            "imageLoaded": "C:\\\\Windows\\\\System32\\\\vaultcli.dll",
+            "fileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+            "description": "Credential Vault Client Library",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "vaultcli.dll",
+            "hashes": "MD5=D93D9E5F939186976798F2E6E261D3B0,SHA256=397939654821F41DBF78931579F1E4CCC51315B1E264069CB3254A687681ADA1,IMPHASH=C3226096C81EF5A75CC3D36B13D6DE2D",
+            "signed": "true",
+            "signature": "Microsoft Windows",
+            "signatureStatus": "Valid",
+            "user": "HOST-WIN01\\\\usuario1"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-10",
+    "origen": "wazuh-real",
+    "regla": "203",
+    "nivel": 9,
+    "esperado": {
+      "severidad": "media",
+      "falso_positivo": false,
+      "tecnica_mitre": null,
+      "notas": "Operativa, no ataque: cola del agente llena, pueden perderse eventos. Misma causa que real-02."
+    },
+    "alerta": {
+      "timestamp": "2026-12-19T08:33:54.739+0000",
+      "rule": {
+        "level": 9,
+        "description": "Agent event queue is full. Events may be lost.",
+        "id": "203",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "wazuh",
+          "agent_flooding"
+        ],
+        "pci_dss": [
+          "10.6.1"
+        ],
+        "gdpr": [
+          "IV_35.7.d"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797669234.546929",
+      "full_log": "wazuh: Agent buffer: 'full'.",
+      "decoder": {
+        "parent": "wazuh",
+        "name": "wazuh"
+      },
+      "data": {
+        "level": "full"
+      },
+      "location": "wazuh-agent"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-11",
+    "origen": "wazuh-real",
+    "regla": "92205",
+    "nivel": 9,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Mismo fichero de prueba de política de PowerShell (__PSScriptPolicyTest), esta vez en SystemTemp como SYSTEM. Benigno. Revisado 20/12: severidad 'alta' = lo que permite calcular_severidad (un FP no rebaja nivel >= 8); la ideal sería baja."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:58:12.403+0000",
+      "rule": {
+        "level": 9,
+        "description": "Powershell process created an executable file in Windows root folder",
+        "id": "92205",
+        "mitre": {
+          "id": [
+            "T1105"
+          ],
+          "tactic": [
+            "Command and Control"
+          ],
+          "technique": [
+            "Ingress Tool Transfer"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid11_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058692.44014",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "11",
+            "version": "2",
+            "level": "4",
+            "task": "11",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T06:58:07.6186373Z",
+            "eventRecordID": "50796665",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"File created:\r\nRuleName: -\r\nUtcTime: 2026-12-12 06:58:07.618\r\nProcessGuid: {2e95501f-f07e-6b1c-a611-00000000f800}\r\nProcessId: 28304\r\nImage: C:\\WINDOWS\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe\r\nTargetFilename: C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_l04u0tg3.fiv.ps1\r\nCreationUtcTime: 2026-12-12 06:58:07.618\r\nUser: NT AUTHORITY\\SYSTEM\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 06:58:07.618",
+            "processGuid": "{2e95501f-f07e-6b1c-a611-00000000f800}",
+            "processId": "28304",
+            "image": "C:\\\\WINDOWS\\\\SysWOW64\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+            "targetFilename": "C:\\\\Windows\\\\SystemTemp\\\\__PSScriptPolicyTest_l04u0tg3.fiv.ps1",
+            "creationUtcTime": "2026-12-12 06:58:07.618",
+            "user": "NT AUTHORITY\\\\SYSTEM"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-12",
+    "origen": "wazuh-real",
+    "regla": "5758",
+    "nivel": 8,
+    "esperado": {
+      "severidad": "alta",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:04:29.500+0000",
+      "rule": {
+        "level": 8,
+        "description": "Maximum authentication attempts exceeded.",
+        "id": "5758",
+        "mitre": {
+          "id": [
+            "T1110"
+          ],
+          "tactic": [
+            "Credential Access"
+          ],
+          "technique": [
+            "Brute Force"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "sshd",
+          "authentication_failed"
+        ],
+        "gpg13": [
+          "7.1"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062669.742913",
+      "full_log": "2026-12-12T08:04:31.553793+00:00 host-linux01 sshd[2640]: error: maximum authentication attempts exceeded for usuario4 from 203.0.113.3 port 37218 ssh2 [preauth]",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:04:31.553793+00:00"
+      },
+      "decoder": {
+        "parent": "sshd",
+        "name": "sshd"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "srcport": "37218",
+        "dstuser": "usuario4"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-13",
+    "origen": "wazuh-real",
+    "regla": "60110",
+    "nivel": 8,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Cambio de cuenta hecho por la cuenta de máquina (HOST-WIN01$) el 21/11 a la vez que la instalación de Claude: actividad del propio Windows."
+    },
+    "alerta": {
+      "timestamp": "2026-11-21T10:40:06.374+0000",
+      "rule": {
+        "level": 8,
+        "description": "User account changed.",
+        "id": "60110",
+        "mitre": {
+          "id": [
+            "T1098"
+          ],
+          "tactic": [
+            "Persistence"
+          ],
+          "technique": [
+            "Account Manipulation"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "windows",
+          "windows_security",
+          "account_changed"
+        ],
+        "gdpr": [
+          "IV_32.2",
+          "IV_35.7.d"
+        ],
+        "gpg13": [
+          "7.10"
+        ],
+        "hipaa": [
+          "164.312.a.2.I",
+          "164.312.a.2.II",
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AC.2",
+          "AC.7",
+          "AU.14",
+          "IA.4"
+        ],
+        "pci_dss": [
+          "10.2.5",
+          "8.1.2"
+        ],
+        "tsc": [
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1795257606.444703",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Security-Auditing",
+            "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+            "eventID": "4738",
+            "version": "0",
+            "level": "0",
+            "task": "13824",
+            "opcode": "0",
+            "keywords": "0x8020000000000000",
+            "systemTime": "2026-11-21T10:10:44.4380171Z",
+            "eventRecordID": "6488581",
+            "processID": "1616",
+            "threadID": "3196",
+            "channel": "Security",
+            "computer": "HOST-WIN01",
+            "severityValue": "AUDIT_SUCCESS",
+            "message": "\"Se cambió una cuenta de usuario.\r\n\r\nSujeto:\r\n\tId. de seguridad:\t\tS-1-5-18\r\n\tNombre de cuenta:\t\tHOST-WIN01$\r\n\tDominio de cuenta:\t\tWORKGROUP\r\n\tId. de inicio de sesión:\t\t0x3E7\r\n\r\nCuenta de destino:\r\n\tId. de seguridad:\t\tS-1-5-21-1000000000-1000000000-1000000000-1001\r\n\tNombre de cuenta:\t\tusuario1\r\n\tDominio de cuenta:\t\tHOST-WIN01\r\n\r\nAtributos cambiados:\r\n\tNombre de cuenta SAM:\t-\r\n\tNombre para mostrar:\t\tusuario1to García Hernández\r\n\tNombre principal de usuario:\t-\r\n\tDirectorio principal:\t\t-\r\n\tUnidad principal:\t\t-\r\n\tRuta de acceso de script:\t\t-\r\n\tRuta de acceso de perfil:\t\t-\r\n\tEstaciones de trabajo de usuario:\t-\r\n\tÚltima contraseña establecida:\t-\r\n\tExpiración de cuenta:\t\t-\r\n\tId. de grupo primario:\t-\r\n\tSe permite delegación a:\t-\r\n\tValor de UAC anterior:\t\t-\r\n\tNuevo valor de UAC:\t\t-\r\n\tControl de cuentas de usuario:\t-\r\n\tParámetros de usuario:\t-\r\n\tHistorial de SID:\t\t-\r\n\tHoras de inicio de sesión:\t\t-\r\n\r\nInformación adicional:\r\n\tPrivilegios:\t\t-\""
+          },
+          "eventdata": {
+            "targetUserName": "usuario1",
+            "targetDomainName": "HOST-WIN01",
+            "targetSid": "S-1-5-21-1000000000-1000000000-1000000000-1001",
+            "subjectUserSid": "S-1-5-18",
+            "subjectUserName": "HOST-WIN01$",
+            "subjectDomainName": "WORKGROUP",
+            "subjectLogonId": "0x3e7",
+            "displayName": "usuario1to García Hernández"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-14",
+    "origen": "wazuh-real",
+    "regla": "510",
+    "nivel": 7,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Rootcheck con firma genérica sobre /bin/diff: falso positivo clásico de Wazuh. Verificable con el hash del paquete (debsums)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T07:01:19.374+0000",
+      "rule": {
+        "level": 7,
+        "description": "Host-based anomaly detection event (rootcheck).",
+        "id": "510",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "ossec",
+          "rootcheck"
+        ],
+        "pci_dss": [
+          "10.6.1"
+        ],
+        "gdpr": [
+          "IV_35.7.d"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058879.209695",
+      "full_log": "Trojaned version of file '/bin/diff' detected. Signature used: 'bash|^/bin/sh|file\\.h|proc\\.h|/dev/[^n]|^/bin/.*sh' (Generic).",
+      "decoder": {
+        "name": "rootcheck"
+      },
+      "data": {
+        "title": "Trojaned version of file detected.",
+        "file": "/bin/diff"
+      },
+      "location": "rootcheck"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-15",
+    "origen": "wazuh-real",
+    "regla": "92029",
+    "nivel": 6,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "PowerShell lanzado por VS Code para su shell integration. Herramienta legítima del usuario."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T07:20:01.607+0000",
+      "rule": {
+        "level": 6,
+        "description": "Powershell executed script from suspicious location",
+        "id": "92029",
+        "mitre": {
+          "id": [
+            "T1059.001"
+          ],
+          "tactic": [
+            "Execution"
+          ],
+          "technique": [
+            "PowerShell"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid1_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797060001.331600",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "1",
+            "version": "5",
+            "level": "4",
+            "task": "1",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T07:19:59.4518101Z",
+            "eventRecordID": "50843522",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-12 07:19:59.443\r\nProcessGuid: {2e95501f-f59f-6b1c-631b-00000000f800}\r\nProcessId: 18896\r\nImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\r\nDescription: Windows PowerShell 5.1\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: PowerShell.EXE\r\nCommandLine: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -noexit -command \"try { . \\\"c:\\Users\\usuario1\\AppData\\Local\\Programs\\Microsoft VS Code\\c1c08d4bc3\\resources\\app\\out\\vs\\workbench\\contrib\\terminal\\common\\scripts\\shellIntegration.ps1\\\" } catch {}\"\r\nCurrentDirectory: C:\\Users\\usuario1\\smartsoc\\\r\nUser: HOST-WIN01\\usuario1\r\nLogonGuid: {2e95501f-dddf-6b1b-9161-1f0000000000}\r\nLogonId: 0x1F6191\r\nTerminalSessionId: 1\r\nIntegrityLevel: Medium\r\nHashes: MD5=BA0CEF241823EF6E909AC4FA9C7C9C65,SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961,IMPHASH=D13BDC01ABFF6F56AD7B49B3F47C0DE2\r\nParentProcessGuid: {2e95501f-e8ce-6b1c-9f05-00000000f800}\r\nParentProcessId: 8848\r\nParentImage: C:\\Users\\usuario1\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe\r\nParentCommandLine: \"C:\\Users\\usuario1\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --video-capture-use-gpu-memory-buffer --user-data-dir=\"C:\\Users\\usuario1\\AppData\\Roaming\\Code\" --standard-schemes=vscode-webview,vscode-file --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --service-worker-schemes=vscode-webview --code-cache-schemes=vscode-webview,vscode-file --field-trial-handle=1812,i,5620645311190161728,1667342908447612003,262144 --enable-features=DocumentPolicyIncludeJSCallStacksInCrashReports,EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,UpdateCompositorMemoryPolicyOnScreenChange --disable-features=CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1816,i,17441476089127007310,3344916799717068361,4 --trace-process-track-uuid=3190708991934122588 --mojo-platform-channel-handle=3696 /prefetch:14\r\nParentUser: HOST-WIN01\\usuario1\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 07:19:59.443",
+            "processGuid": "{2e95501f-f59f-6b1c-631b-00000000f800}",
+            "processId": "18896",
+            "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+            "fileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+            "description": "Windows PowerShell 5.1",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "PowerShell.EXE",
+            "commandLine": "C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe -noexit -command \\\"try { . \\\\\\\"c:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Programs\\\\Microsoft VS Code\\\\c1c08d4bc3\\\\resources\\\\app\\\\out\\\\vs\\\\workbench\\\\contrib\\\\terminal\\\\common\\\\scripts\\\\shellIntegration.ps1\\\\\\\" } catch {}\\\"",
+            "currentDirectory": "C:\\\\Users\\\\usuario1\\\\smartsoc\\\\",
+            "user": "HOST-WIN01\\\\usuario1",
+            "logonGuid": "{2e95501f-dddf-6b1b-9161-1f0000000000}",
+            "logonId": "0x1f6191",
+            "terminalSessionId": "1",
+            "integrityLevel": "Medium",
+            "hashes": "MD5=BA0CEF241823EF6E909AC4FA9C7C9C65,SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961,IMPHASH=D13BDC01ABFF6F56AD7B49B3F47C0DE2",
+            "parentProcessGuid": "{2e95501f-e8ce-6b1c-9f05-00000000f800}",
+            "parentProcessId": "8848",
+            "parentImage": "C:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Programs\\\\Microsoft VS Code\\\\Code.exe",
+            "parentCommandLine": "\\\"C:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Programs\\\\Microsoft VS Code\\\\Code.exe\\\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=none --video-capture-use-gpu-memory-buffer --user-data-dir=\\\"C:\\\\Users\\\\usuario1\\\\AppData\\\\Roaming\\\\Code\\\" --standard-schemes=vscode-webview,vscode-file --enable-sandbox --secure-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --cors-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --fetch-schemes=vscode-webview,vscode-file,vscode-remote-resource,vscode-managed-remote-resource --service-worker-schemes=vscode-webview --code-cache-schemes=vscode-webview,vscode-file --field-trial-handle=1812,i,5620645311190161728,1667342908447612003,262144 --enable-features=DocumentPolicyIncludeJSCallStacksInCrashReports,EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,UpdateCompositorMemoryPolicyOnScreenChange --disable-features=CalculateNativeWinOcclusion,DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1816,i,17441476089127007310,3344916799717068361,4 --trace-process-track-uuid=3190708991934122588 --mojo-platform-channel-handle=3696 /prefetch:14",
+            "parentUser": "HOST-WIN01\\\\usuario1"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-16",
+    "origen": "wazuh-real",
+    "regla": "5760",
+    "nivel": 5,
+    "esperado": {
+      "severidad": "media",
+      "falso_positivo": false,
+      "tecnica_mitre": "T1110.001",
+      "notas": "Ataque real del lab: hydra desde Parrot contra SSH de la víctima (12/12). Evento suelto (un fallo de contraseña): por sí solo media; en el contexto de la campaña, alta."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:00:31.227+0000",
+      "rule": {
+        "level": 5,
+        "description": "sshd: authentication failed.",
+        "id": "5760",
+        "mitre": {
+          "id": [
+            "T1110.001",
+            "T1021.004"
+          ],
+          "tactic": [
+            "Credential Access",
+            "Lateral Movement"
+          ],
+          "technique": [
+            "Password Guessing",
+            "SSH"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "sshd",
+          "authentication_failed"
+        ],
+        "gdpr": [
+          "IV_35.7.d",
+          "IV_32.2"
+        ],
+        "gpg13": [
+          "7.1"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.14",
+          "AC.7"
+        ],
+        "pci_dss": [
+          "10.2.4",
+          "10.2.5"
+        ],
+        "tsc": [
+          "CC6.1",
+          "CC6.8",
+          "CC7.2",
+          "CC7.3"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797062431.712695",
+      "full_log": "2026-12-12T08:00:33.691165+00:00 host-linux01 sshd[2617]: Failed password for usuario4 from 203.0.113.3 port 52430 ssh2",
+      "predecoder": {
+        "program_name": "sshd",
+        "timestamp": "2026-12-12T08:00:33.691165+00:00"
+      },
+      "decoder": {
+        "parent": "sshd",
+        "name": "sshd"
+      },
+      "data": {
+        "srcip": "203.0.113.3",
+        "srcport": "52430",
+        "dstuser": "usuario4"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-17",
+    "origen": "wazuh-real",
+    "regla": "61138",
+    "nivel": 5,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Servicio nuevo 'Claude' (cowork-svc.exe en WindowsApps): instalación de la app de escritorio de Claude el 21/11."
+    },
+    "alerta": {
+      "timestamp": "2026-11-21T10:40:20.336+0000",
+      "rule": {
+        "level": 5,
+        "description": "New Windows Service Created",
+        "id": "61138",
+        "mitre": {
+          "id": [
+            "T1543.003"
+          ],
+          "tactic": [
+            "Persistence",
+            "Privilege Escalation"
+          ],
+          "technique": [
+            "Windows Service"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "windows",
+          "windows_system"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1795257620.592108",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Service Control Manager",
+            "providerGuid": "{555908d1-a6d7-4695-8e1e-26931d2012f4}",
+            "eventSourceName": "Service Control Manager",
+            "eventID": "7045",
+            "version": "0",
+            "level": "4",
+            "task": "0",
+            "opcode": "0",
+            "keywords": "0x8080000000000000",
+            "systemTime": "2026-11-20T21:05:53.3609413Z",
+            "eventRecordID": "126029",
+            "processID": "1588",
+            "threadID": "23540",
+            "channel": "System",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Se instaló un servicio en el sistema.\r\n\r\nNombre del servicio:  Claude\r\nNombre del archivo del servicio:  \"C:\\Program Files\\WindowsApps\\Claude_6.28899.2.0_x64__pzs8sxrjxfjjc\\app\\resources\\cowork-svc.exe\"\r\nTipo de servicio:  servicio de modo usuario\r\nTipo de inicio de servicio:  inicio automático\r\nCuenta de servicio:  LocalSystem\""
+          },
+          "eventdata": {
+            "serviceName": "Claude",
+            "imagePath": "\\\"C:\\\\Program Files\\\\WindowsApps\\\\Claude_6.28899.2.0_x64__pzs8sxrjxfjjc\\\\app\\\\resources\\\\cowork-svc.exe\\\"",
+            "serviceType": "servicio de modo usuario",
+            "startType": "inicio automático",
+            "accountName": "LocalSystem"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-18",
+    "origen": "wazuh-real",
+    "regla": "5403",
+    "nivel": 4,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "sudo /usr/bin/true de usuario4 el 19/12: comprobación de permisos de la sesión de administración del lab. Legítimo."
+    },
+    "alerta": {
+      "timestamp": "2026-12-19T08:41:38.269+0000",
+      "rule": {
+        "level": 4,
+        "description": "First time user executed sudo.",
+        "id": "5403",
+        "mitre": {
+          "id": [
+            "T1548.003"
+          ],
+          "tactic": [
+            "Privilege Escalation",
+            "Defense Evasion"
+          ],
+          "technique": [
+            "Sudo and Sudo Caching"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "syslog",
+          "sudo"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797669698.785753",
+      "full_log": "2026-12-19T08:41:39.382208+00:00 host-linux01 sudo:      usuario4 : PWD=/home/usuario4 ; USER=root ; COMMAND=/usr/bin/true",
+      "predecoder": {
+        "program_name": "sudo",
+        "timestamp": "2026-12-19T08:41:39.382208+00:00"
+      },
+      "decoder": {
+        "parent": "sudo",
+        "name": "sudo",
+        "ftscomment": "First time user executed the sudo command"
+      },
+      "data": {
+        "srcuser": "usuario4",
+        "dstuser": "root",
+        "pwd": "/home/usuario4",
+        "command": "/usr/bin/true"
+      },
+      "location": "/var/log/auth.log"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-19",
+    "origen": "wazuh-real",
+    "regla": "92052",
+    "nivel": 4,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "cmd.exe lanzado por Claude Code para ejecutar PowerShell (chcp 65001): herramienta legítima del usuario."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:59:47.049+0000",
+      "rule": {
+        "level": 4,
+        "description": "Windows command prompt started by an abnormal process",
+        "id": "92052",
+        "mitre": {
+          "id": [
+            "T1059.003"
+          ],
+          "tactic": [
+            "Execution"
+          ],
+          "technique": [
+            "Windows Command Shell"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid1_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058787.181727",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "1",
+            "version": "5",
+            "level": "4",
+            "task": "1",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T06:58:52.1557885Z",
+            "eventRecordID": "50802974",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-12 06:58:52.136\r\nProcessGuid: {2e95501f-f0ac-6b1c-ab12-00000000f800}\r\nProcessId: 24808\r\nImage: C:\\Windows\\System32\\cmd.exe\r\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\r\nDescription: Windows Command Processor\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: Cmd.Exe\r\nCommandLine: C:\\WINDOWS\\System32\\cmd.exe /d /s /c \"\"C:\\WINDOWS\\System32\\chcp.com\" 65001 >nul & \"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"$__claudeCodeScript = $env:CLAUDE_CODE_SHELL_LAUNCHER_SCRIPT; $env:CLAUDE_CODE_SHELL_LAUNCHER_SCRIPT = $null; try { if ($PSVersionTable.PSVersion.Major -ge 7) { $ErrorView = 0 } } catch {}; Invoke-Expression -Command $__claudeCodeScript\" > \"C:\\Users\\usuario1\\AppData\\Local\\Temp\\claude\\c1ed012761739a6f\\9fa13256-0982-4740-bdb7-7e278f8007b3\\tasks\\b02t1fgz6.output\" 2>&1\"\r\nCurrentDirectory: C:\\Users\\usuario1\\smartsoc\\\r\nUser: HOST-WIN01\\usuario1\r\nLogonGuid: {2e95501f-dddf-6b1b-9161-1f0000000000}\r\nLogonId: 0x1F6191\r\nTerminalSessionId: 1\r\nIntegrityLevel: Medium\r\nHashes: MD5=D538ABD9A1FAA0808F1C7C9B4DE9A5FA,SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\r\nParentProcessGuid: {2e95501f-f02e-6b1c-510f-00000000f800}\r\nParentProcessId: 23072\r\nParentImage: C:\\Users\\usuario1\\.local\\bin\\claude.exe\r\nParentCommandLine: \"C:\\Users\\usuario1\\.local\\bin\\claude.exe\"\r\nParentUser: HOST-WIN01\\usuario1\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 06:58:52.136",
+            "processGuid": "{2e95501f-f0ac-6b1c-ab12-00000000f800}",
+            "processId": "24808",
+            "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+            "fileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+            "description": "Windows Command Processor",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "Cmd.Exe",
+            "commandLine": "C:\\\\WINDOWS\\\\System32\\\\cmd.exe /d /s /c \\\"\\\"C:\\\\WINDOWS\\\\System32\\\\chcp.com\\\" 65001 &gt;nul &amp; \\\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \\\"$__claudeCodeScript = $env:CLAUDE_CODE_SHELL_LAUNCHER_SCRIPT; $env:CLAUDE_CODE_SHELL_LAUNCHER_SCRIPT = $null; try { if ($PSVersionTable.PSVersion.Major -ge 7) { $ErrorView = 0 } } catch {}; Invoke-Expression -Command $__claudeCodeScript\\\" &gt; \\\"C:\\\\Users\\\\usuario1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c1ed012761739a6f\\\\9fa13256-0982-4740-bdb7-7e278f8007b3\\\\tasks\\\\b02t1fgz6.output\\\" 2&gt;&amp;1\\\"",
+            "currentDirectory": "C:\\\\Users\\\\usuario1\\\\smartsoc\\\\",
+            "user": "HOST-WIN01\\\\usuario1",
+            "logonGuid": "{2e95501f-dddf-6b1b-9161-1f0000000000}",
+            "logonId": "0x1f6191",
+            "terminalSessionId": "1",
+            "integrityLevel": "Medium",
+            "hashes": "MD5=D538ABD9A1FAA0808F1C7C9B4DE9A5FA,SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02,IMPHASH=B0F049C014592B156EB1FA857E99CEB9",
+            "parentProcessGuid": "{2e95501f-f02e-6b1c-510f-00000000f800}",
+            "parentProcessId": "23072",
+            "parentImage": "C:\\\\Users\\\\usuario1\\\\.local\\\\bin\\\\claude.exe",
+            "parentCommandLine": "\\\"C:\\\\Users\\\\usuario1\\\\.local\\\\bin\\\\claude.exe\\\"",
+            "parentUser": "HOST-WIN01\\\\usuario1"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-20",
+    "origen": "wazuh-real",
+    "regla": "503",
+    "nivel": 3,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Informativa: arranque del agente de Wazuh. Sin acción. Revisado 20/12: FP=true (operativa normal, igual que real-21)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:58:05.692+0000",
+      "rule": {
+        "level": 3,
+        "description": "Wazuh agent started.",
+        "id": "503",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "ossec"
+        ],
+        "pci_dss": [
+          "10.6.1",
+          "10.2.6"
+        ],
+        "gpg13": [
+          "10.1"
+        ],
+        "gdpr": [
+          "IV_35.7.d"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.6",
+          "AU.14",
+          "AU.5"
+        ],
+        "tsc": [
+          "CC7.2",
+          "CC7.3",
+          "CC6.8"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058685.0",
+      "full_log": "ossec: Agent started: 'HOST-WIN01->any'.",
+      "decoder": {
+        "parent": "ossec",
+        "name": "ossec"
+      },
+      "data": {
+        "extra_data": "HOST-WIN01->any"
+      },
+      "location": "wazuh-agent"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-21",
+    "origen": "wazuh-real",
+    "regla": "506",
+    "nivel": 3,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "Parada del agente de la víctima el 12/12 a las 08:48 = apagado planificado del lab. En producción: verificar con el responsable (posible T1562.001)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T08:48:34.376+0000",
+      "rule": {
+        "level": 3,
+        "description": "Wazuh agent stopped.",
+        "id": "506",
+        "mitre": {
+          "id": [
+            "T1562.001"
+          ],
+          "tactic": [
+            "Defense Evasion"
+          ],
+          "technique": [
+            "Disable or Modify Tools"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "ossec"
+        ],
+        "pci_dss": [
+          "10.6.1",
+          "10.2.6"
+        ],
+        "gpg13": [
+          "10.1"
+        ],
+        "gdpr": [
+          "IV_35.7.d"
+        ],
+        "hipaa": [
+          "164.312.b"
+        ],
+        "nist_800_53": [
+          "AU.6",
+          "AU.14",
+          "AU.5"
+        ],
+        "tsc": [
+          "CC7.2",
+          "CC7.3",
+          "CC6.8"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "host-linux01",
+        "ip": "203.0.113.2"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797065314.2580836",
+      "full_log": "ossec: Agent stopped: 'host-linux01->any'.",
+      "decoder": {
+        "parent": "ossec",
+        "name": "ossec"
+      },
+      "data": {
+        "extra_data": "host-linux01->any"
+      },
+      "location": "wazuh-remoted"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  },
+  {
+    "id": "real-22",
+    "origen": "wazuh-real",
+    "regla": "92039",
+    "nivel": 3,
+    "esperado": {
+      "severidad": "baja",
+      "falso_positivo": true,
+      "tecnica_mitre": null,
+      "notas": "net user administrator lanzado por wazuh-agent.exe (comprobación SCA del propio Wazuh)."
+    },
+    "alerta": {
+      "timestamp": "2026-12-12T06:58:27.042+0000",
+      "rule": {
+        "level": 3,
+        "description": "A net.exe account discovery command was initiated",
+        "id": "92039",
+        "mitre": {
+          "id": [
+            "T1087"
+          ],
+          "tactic": [
+            "Discovery"
+          ],
+          "technique": [
+            "Account Discovery"
+          ]
+        },
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "sysmon",
+          "sysmon_eid1_detections",
+          "windows"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "HOST-WIN01",
+        "ip": "203.0.113.1"
+      },
+      "manager": {
+        "name": "wazuh.manager"
+      },
+      "id": "1797058707.88260",
+      "decoder": {
+        "name": "windows_eventchannel"
+      },
+      "data": {
+        "win": {
+          "system": {
+            "providerName": "Microsoft-Windows-Sysmon",
+            "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+            "eventID": "1",
+            "version": "5",
+            "level": "4",
+            "task": "1",
+            "opcode": "0",
+            "keywords": "0x8000000000000000",
+            "systemTime": "2026-12-12T06:58:17.9896998Z",
+            "eventRecordID": "50797645",
+            "processID": "6360",
+            "threadID": "7304",
+            "channel": "Microsoft-Windows-Sysmon/Operational",
+            "computer": "HOST-WIN01",
+            "severityValue": "INFORMATION",
+            "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-12 06:58:17.982\r\nProcessGuid: {2e95501f-f089-6b1c-cf11-00000000f800}\r\nProcessId: 24936\r\nImage: C:\\Windows\\SysWOW64\\net.exe\r\nFileVersion: 10.0.26100.7019 (WinBuild.160101.0800)\r\nDescription: Net Command\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: net.exe\r\nCommandLine: net user administrator\r\nCurrentDirectory: C:\\Program Files (x86)\\ossec-agent\\\r\nUser: NT AUTHORITY\\SYSTEM\r\nLogonGuid: {2e95501f-dcd0-6b1b-e703-000000000000}\r\nLogonId: 0x3E7\r\nTerminalSessionId: 0\r\nIntegrityLevel: System\r\nHashes: MD5=D4E7A009D386934803364C2D69ED465B,SHA256=E7A3A04DB13F7D5E65DB45DBED99B80C9AD9907BEEBA3416E2E5428E1EFB791E,IMPHASH=559D4014B9861D37E317DED7FD6BC691\r\nParentProcessGuid: {2e95501f-dcd3-6b1b-7900-00000000f800}\r\nParentProcessId: 6380\r\nParentImage: C:\\Program Files (x86)\\ossec-agent\\wazuh-agent.exe\r\nParentCommandLine: \"C:\\Program Files (x86)\\ossec-agent\\wazuh-agent.exe\"\r\nParentUser: NT AUTHORITY\\SYSTEM\""
+          },
+          "eventdata": {
+            "utcTime": "2026-12-12 06:58:17.982",
+            "processGuid": "{2e95501f-f089-6b1c-cf11-00000000f800}",
+            "processId": "24936",
+            "image": "C:\\\\Windows\\\\SysWOW64\\\\net.exe",
+            "fileVersion": "10.0.26100.7019 (WinBuild.160101.0800)",
+            "description": "Net Command",
+            "product": "Microsoft® Windows® Operating System",
+            "company": "Microsoft Corporation",
+            "originalFileName": "net.exe",
+            "commandLine": "net user administrator",
+            "currentDirectory": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\",
+            "user": "NT AUTHORITY\\\\SYSTEM",
+            "logonGuid": "{2e95501f-dcd0-6b1b-e703-000000000000}",
+            "logonId": "0x3e7",
+            "terminalSessionId": "0",
+            "integrityLevel": "System",
+            "hashes": "MD5=D4E7A009D386934803364C2D69ED465B,SHA256=E7A3A04DB13F7D5E65DB45DBED99B80C9AD9907BEEBA3416E2E5428E1EFB791E,IMPHASH=559D4014B9861D37E317DED7FD6BC691",
+            "parentProcessGuid": "{2e95501f-dcd3-6b1b-7900-00000000f800}",
+            "parentProcessId": "6380",
+            "parentImage": "C:\\\\Program Files (x86)\\\\ossec-agent\\\\wazuh-agent.exe",
+            "parentCommandLine": "\\\"C:\\\\Program Files (x86)\\\\ossec-agent\\\\wazuh-agent.exe\\\"",
+            "parentUser": "NT AUTHORITY\\\\SYSTEM"
+          }
+        }
+      },
+      "location": "EventChannel"
+    },
+    "etiquetado_por": "claude-2026-12-19 (por lo que pasó en el lab, no por la tabla de niveles); revisado con el usuario 2026-12-20"
+  }
+]

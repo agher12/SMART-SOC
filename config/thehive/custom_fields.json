@@ -1,0 +1,78 @@
+[
+  {
+    "name": "wazuh-regla",
+    "displayName": "Regla Wazuh",
+    "group": "SmartSOC",
+    "description": "ID de la regla de Wazuh",
+    "type": "string",
+    "mandatory": false
+  },
+  {
+    "name": "severidad-llm",
+    "displayName": "Severidad IA",
+    "group": "SmartSOC",
+    "description": "Severidad propuesta por el LLM (antes de las reglas de Python)",
+    "type": "string",
+    "mandatory": false,
+    "options": [
+      "baja",
+      "media",
+      "alta",
+      "critica"
+    ]
+  },
+  {
+    "name": "severidad-final",
+    "displayName": "Severidad final",
+    "group": "SmartSOC",
+    "description": "Severidad calculada por Python (la que manda)",
+    "type": "string",
+    "mandatory": false,
+    "options": [
+      "baja",
+      "media",
+      "alta",
+      "critica"
+    ]
+  },
+  {
+    "name": "eventos",
+    "displayName": "Eventos agrupados",
+    "group": "SmartSOC",
+    "description": "Nï¿½mero de eventos iguales agrupados en esta alerta",
+    "type": "integer",
+    "mandatory": false
+  },
+  {
+    "name": "mitre-tactica",
+    "displayName": "Tï¿½ctica MITRE",
+    "group": "SmartSOC",
+    "description": "Tï¿½ctica(s) MITRE ATT&CK de la regla",
+    "type": "string",
+    "mandatory": false
+  },
+  {
+    "name": "fp-ia",
+    "displayName": "Falso positivo (IA)",
+    "group": "SmartSOC",
+    "description": "El LLM cree que es falso positivo",
+    "type": "boolean",
+    "mandatory": false
+  },
+  {
+    "name": "wazuh-agente",
+    "displayName": "Agente Wazuh",
+    "group": "SmartSOC",
+    "description": "Agente que generï¿½ la alerta",
+    "type": "string",
+    "mandatory": false
+  },
+  {
+    "name": "wazuh-nivel",
+    "displayName": "Nivel Wazuh",
+    "group": "SmartSOC",
+    "description": "Nivel de la regla (0-15)",
+    "type": "integer",
+    "mandatory": false
+  }
+]

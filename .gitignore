@@ -6,3 +6,9 @@ config/wazuh_indexer_ssl_certs/
 *.pem
 *.key
 docs/TFM*.pdf
+
+# Términos reales para anonimizar el Dataset (datos personales)
+scripts/anon_terms.local.json
+
+# Comando /cred: local, no se sube (el repo es público)
+.claude/skills/cred/

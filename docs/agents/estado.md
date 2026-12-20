@@ -100,6 +100,6 @@ Cada agente añade una entrada al final al terminar una tarea. El manager lo lee
 - Nuevo: comando local `/cred` (`.claude/skills/cred/`, ignorado por git) que muestra las credenciales del fichero privado. `.venv` con pytest: `.venv/Scripts/python -m pytest -q` (25 OK).
 
 ### 2026-12-20 · manager (plan del S 26)
-- Estado: planificado
+- Estado: planificado. **Actualizado: el S 26 no hay sesión. D 27 (10:00-12:00): comparación con reglas + paso A. Pasos B y C, log no confiable + repetir inyección y capturas 02/04: semana siguiente, fecha la pone el coach.**
 - Falsos positivos (recall 0/14; cada FP no detectado en alta/crítica abre un caso de ruido). Hipótesis: (1) las alertas de Windows no traen `full_log`; (2) real-14 es el ejemplo 2 del prompt y aun así no lo marca FP, así que el modelo no aplica el criterio; (3) falta contexto de herramientas legítimas. Pasos A/B/C con evaluación tras cada uno (ver decisiones.md). Criterio de aceptación: sube el recall de FP y ningún ataque real pasa a FP.
 - También el S 26: comparación con un baseline solo de reglas; log como dato no confiable + repetir inyección; rehacer capturas 02 y 04 si cambia el triaje.

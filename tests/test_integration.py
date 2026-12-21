@@ -166,3 +166,13 @@ def test_si_no_se_puede_unir_se_abre_caso():
          patch.object(smartsoc, "promote_to_case") as promote:
         smartsoc.merge_into_case("http://th", {}, "~a", "~c")
     promote.assert_called_once_with("http://th", {}, "~a")
+
+
+def test_fp_de_la_ia_no_rebaja_por_defecto():
+    """21-12: la opinión de FP de la IA es informativa; solo rebaja con SMARTSOC_FP_IA_DECIDE=true."""
+    alerta = {"rule": {"id": "5402", "level": 6, "description": "sudo"}, "agent": {"name": "victim"}}
+    triaje = {"resumen": "x", "severidad": "baja", "falso_positivo": True, "acciones": []}
+    out = smartsoc.build_alert(alerta, triaje, None)
+    assert out["customFields"]["severidad-final"] == "media" and out["customFields"]["fp-ia"] is True
+    with patch.object(smartsoc, "FP_IA_DECIDE", True):
+        assert smartsoc.build_alert(alerta, triaje, None)["customFields"]["severidad-final"] == "baja"

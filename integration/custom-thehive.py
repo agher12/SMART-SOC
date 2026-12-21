@@ -45,6 +45,10 @@ GROUP_STATE = os.getenv("SMARTSOC_GROUP_STATE", "/var/ossec/logs/smartsoc_grupos
 AUTOCASE = os.getenv("SMARTSOC_AUTOCASE", "true").lower() == "true"
 CASE_TEMPLATE = os.getenv("SMARTSOC_CASE_TEMPLATE", "SOC-Incidente")
 AUTOCASE_SEVERITIES = {"alta", "critica"}
+# ¿Puede la opinión de FP de la IA rebajar la severidad o evitar el caso automático? Por defecto no
+# (evaluación del 21-12: recall de FP 0/14 y solo dijo FP cuando se lo ordenó una prompt injection).
+# El FP se decide con las reglas de tuning (smartsoc_tuning.xml); la IA queda como opinión (fp-ia).
+FP_IA_DECIDE = os.getenv("SMARTSOC_FP_IA_DECIDE", "false").lower() == "true"
 # Grupos de reglas de operación (salud de Wazuh, no ataques): llegan a TheHive con la etiqueta
 # "operacion", como mucho con severidad "media" y sin caso automático.
 OPS_GROUPS = {g.strip() for g in os.getenv("SMARTSOC_OPS_GROUPS", "agent_flooding").split(",") if g.strip()}
@@ -242,7 +246,7 @@ def build_alert(alert: dict, triage: dict, src_ip: str | None) -> dict:
     level = int(rule.get("level", 0))
     # La severidad la decide Python, no el LLM; "is True" ignora valores raros.
     falso_positivo = triage.get("falso_positivo") is True
-    sev_final = calcular_severidad(alert, falso_positivo)
+    sev_final = calcular_severidad(alert, falso_positivo and FP_IA_DECIDE)
     operacion = es_operacion(alert)
     if operacion and SEVERITY_MAP[sev_final] > SEVERITY_MAP["media"]:
         sev_final = "media"
@@ -440,7 +444,8 @@ def main(argv: list[str]) -> int:
         except OSError:
             pass
         sev_final = payload["customFields"]["severidad-final"]
-        if AUTOCASE and sev_final in AUTOCASE_SEVERITIES and not payload["customFields"]["fp-ia"]:
+        fp_bloquea = FP_IA_DECIDE and payload["customFields"]["fp-ia"]
+        if AUTOCASE and sev_final in AUTOCASE_SEVERITIES and not fp_bloquea:
             case_id = find_open_case(hook_url, headers, str(rule.get("id")),
                                      alert.get("agent", {}).get("name", ""))
             if case_id:
